@@ -6,7 +6,13 @@ import sitemap from '@astrojs/sitemap';
 export default defineConfig({
   site: 'https://gaurbage.com',
   output: 'static',
-  integrations: [sitemap()],
+  trailingSlash: 'always',
+  integrations: [
+    sitemap({
+      // /about only redirects to the homepage; keep redirects out of the sitemap
+      filter: (page) => !/\/about\/?$/.test(page),
+    }),
+  ],
   markdown: {
     shikiConfig: {
       themes: {

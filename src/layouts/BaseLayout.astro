@@ -3,6 +3,8 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import SchemaOrg from '../components/SchemaOrg.astro';
 import { siteConfig } from '../data/siteConfig';
+import '@fontsource-variable/inter';
+import '@fontsource-variable/jetbrains-mono';
 import '../styles/global.css';
 import '../styles/code.css';
 
@@ -30,7 +32,9 @@ const {
 
 const siteUrl = siteConfig.siteUrl;
 const cleanPath = Astro.url.pathname.replace(/\/+$/, '') || '/';
-const canonicalUrl = new URL(cleanPath === '/' ? '/' : cleanPath, siteUrl).toString();
+// Built pages live at /path/ and Cloudflare redirects /path to /path/, so the canonical must
+// end in a slash too, matching the sitemap. Otherwise Google sees canonical -> redirect.
+const canonicalUrl = new URL(cleanPath === '/' ? '/' : `${cleanPath}/`, siteUrl).toString();
 
 const fullTitle =
   title === siteConfig.title
@@ -46,13 +50,14 @@ const resolvedSchemaType =
 ---
 
 <!doctype html>
-<html lang="en" data-theme="light">
+<html lang="en" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
     <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
     <link rel="icon" href="/favicon.ico" sizes="any" />
+    <meta name="theme-color" content="#111214" />
     <link rel="alternate" type="application/rss+xml" title={`${siteConfig.siteName} RSS Feed`} href="/rss.xml" />
     <link rel="canonical" href={canonicalUrl} />
 
@@ -61,7 +66,7 @@ const resolvedSchemaType =
     <meta name="author" content={siteConfig.author.name} />
     <meta
       name="keywords"
-      content="Abhijeet Gaur, Software Engineer, Backend Engineer, DevOps, Cloud Infrastructure, Gaurbage"
+      content="Abhijeet Gaur, Backend Engineer, Distributed Systems, Payments, gRPC, AWS, RAG, AI, Resume, Gaurbage"
     />
 
     <!-- OpenGraph / Social -->
@@ -105,10 +110,10 @@ const resolvedSchemaType =
             document.documentElement.setAttribute('data-theme', stored);
             return;
           }
-          const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-          document.documentElement.setAttribute('data-theme', prefersDark ? 'dark' : 'light');
+          // dark-first: the site's look comes from the ops-log banners
+          document.documentElement.setAttribute('data-theme', 'dark');
         } catch (e) {
-          document.documentElement.setAttribute('data-theme', 'light');
+          document.documentElement.setAttribute('data-theme', 'dark');
         }
       })();
     </script>

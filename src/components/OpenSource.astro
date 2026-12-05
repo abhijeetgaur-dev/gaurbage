@@ -1,10 +1,17 @@
 ---
-// Pulls recent upstream PRs from GitHub at build time.
-// If GitHub can't be reached during a build, the fallback list below is used instead,
-// so a deploy never fails because of it.
+// Pulls upstream PRs from GitHub at build time, so the list and the count change with every deploy.
+// If GitHub can't be reached during a build, the fallback list below is used instead (without counts),
+// so a deploy never fails because of it. Set GITHUB_TOKEN in the build environment to avoid rate limits.
 const USER = 'abhijeetgaur-dev';
-const SKIP_OWNERS = new Set([USER.toLowerCase(), 'krgyaan']); // own repos + work repo
+// Not open source: own repos and employers' repos. Excluded in the query itself, because the
+// work repos alone have more PRs than one page of search results.
+const SKIP_OWNERS = [USER, 'krgyaan', 'Volks-Energie-Pvt-Ltd'];
 const MAX_ITEMS = 5;
+
+interface Props {
+  index?: string;
+}
+const { index } = Astro.props;
 
 interface PR {
   repo: string;
@@ -20,20 +27,18 @@ const fallback: PR[] = [
   { repo: 'livekit/agents', title: 'feat(cerebras): add qwen-3.8-27b to CerebrasChatModels', url: 'https://github.com/livekit/agents/pull/7680', merged: true },
 ];
 
-async function loadPRs(): Promise<{ prs: PR[]; mergedCount: number; projectCount: number }> {
+async function loadPRs(): Promise<{ prs: PR[]; mergedCount: number | null; projectCount: number | null }> {
   try {
     const headers: Record<string, string> = { Accept: 'application/vnd.github+json', 'User-Agent': USER };
     if (import.meta.env.GITHUB_TOKEN) headers.Authorization = `Bearer ${import.meta.env.GITHUB_TOKEN}`;
-    const res = await fetch(
-      `https://api.github.com/search/issues?q=author:${USER}+type:pr+sort:created-desc&per_page=100`,
-      { headers, signal: AbortSignal.timeout(10_000) },
-    );
+    const q = [`author:${USER}`, 'type:pr', ...SKIP_OWNERS.map((o) => `-user:${o}`)].join(' ');
+    const url = `https://api.github.com/search/issues?q=${encodeURIComponent(q)}&sort=created&order=desc&per_page=100`;
+    const res = await fetch(url, { headers, signal: AbortSignal.timeout(10_000) });
     if (!res.ok) throw new Error(`GitHub responded ${res.status}`);
     const data = await res.json();
     const all: PR[] = [];
     for (const item of data.items ?? []) {
       const repo = String(item.repository_url).split('/repos/')[1];
-      if (SKIP_OWNERS.has(repo.split('/')[0].toLowerCase())) continue;
       const merged = Boolean(item.pull_request?.merged_at);
       if (item.state === 'closed' && !merged) continue;
       all.push({ repo, title: item.title.trim(), url: item.html_url, merged });
@@ -49,29 +54,31 @@ async function loadPRs(): Promise<{ prs: PR[]; mergedCount: number; projectCount
     };
   } catch (err) {
     console.warn(`[OpenSource] using fallback list: ${(err as Error).message}`);
-    const merged = fallback.filter((p) => p.merged);
-    return { prs: fallback, mergedCount: merged.length, projectCount: new Set(merged.map((p) => p.repo)).size };
+    // The fallback is only a sample, so don't show a count that would be wrong.
+    return { prs: fallback, mergedCount: null, projectCount: null };
   }
 }
 
 const { prs, mergedCount, projectCount } = await loadPRs();
 ---
 
-<section class="oss-section">
-  <div class="section-header">
-    <h2 class="section-title">Open Source</h2>
+<div class="oss-section">
+  <h2 class="section-heading">
+    {index && <span class="section-index">{index}</span>} open source
     <a
-      href={`https://github.com/search?q=author%3A${USER}+-user%3A${USER}+is%3Apr&type=pullrequests`}
+      href={`https://github.com/search?q=${encodeURIComponent(`author:${USER} is:pr ${SKIP_OWNERS.map((o) => `-user:${o}`).join(' ')}`)}&type=pullrequests`}
       target="_blank"
       rel="noopener noreferrer"
-      class="section-link font-mono"
+      class="section-aside"
     >
       all PRs ↗
     </a>
-  </div>
+  </h2>
 
   <p class="oss-summary text-muted">
-    {mergedCount} merged across {projectCount} projects so far. The latest from each:
+    {mergedCount !== null
+      ? `${mergedCount} merged across ${projectCount} projects so far. The latest from each:`
+      : 'Recent pull requests to projects I use:'}
   </p>
 
   <ul class="oss-list">
@@ -89,39 +96,9 @@ const { prs, mergedCount, projectCount } = await loadPRs();
       ))
     }
   </ul>
-</section>
+</div>
 
 <style>
-  .oss-section {
-    max-width: 680px;
-    margin: var(--space-12) 0;
-  }
-
-  .section-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    margin-bottom: var(--space-3);
-  }
-
-  .section-title {
-    font-size: var(--text-lg);
-    font-weight: 600;
-    margin: 0;
-  }
-
-  .section-link {
-    font-size: var(--text-xs);
-    color: var(--text-muted);
-    text-decoration: none;
-    transition: color var(--transition-fast);
-  }
-
-  .section-link:hover {
-    color: var(--accent);
-    text-decoration: underline;
-  }
-
   .oss-summary {
     font-size: var(--text-sm);
     margin: 0 0 var(--space-4);
@@ -130,7 +107,10 @@ const { prs, mergedCount, projectCount } = await loadPRs();
   .oss-list {
     display: flex;
     flex-direction: column;
-    gap: var(--space-4);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--bg-surface);
+    overflow: hidden;
   }
 
   .oss-item {
@@ -140,6 +120,12 @@ const { prs, mergedCount, projectCount } = await loadPRs();
       'repo status'
       'title title';
     gap: 2px var(--space-3);
+    padding: var(--space-3) var(--space-4);
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  .oss-item:first-child {
+    border-top: 0;
   }
 
   .oss-repo {
@@ -151,7 +137,7 @@ const { prs, mergedCount, projectCount } = await loadPRs();
   .oss-status {
     grid-area: status;
     font-size: var(--text-xs);
-    color: var(--text-muted);
+    color: var(--status-wip);
   }
 
   .oss-status.merged {
@@ -163,14 +149,13 @@ const { prs, mergedCount, projectCount } = await loadPRs();
     font-size: var(--text-sm);
     color: var(--text);
     line-height: var(--leading-normal);
-    text-decoration: underline;
-    text-underline-offset: 3px;
-    text-decoration-color: var(--border);
-    transition: color var(--transition-fast), text-decoration-color var(--transition-fast);
+    text-decoration: none;
+    transition: color var(--transition-fast);
   }
 
   .oss-title:hover {
     color: var(--accent);
-    text-decoration-color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 3px;
   }
 </style>

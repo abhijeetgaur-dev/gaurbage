@@ -1,0 +1,139 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { siteConfig } from '../data/siteConfig';
+
+const { author } = siteConfig;
+const pdf = author.resumeUrl;
+const fileName = `${author.name.replace(/\s+/g, '-')}-Resume.pdf`;
+---
+
+<BaseLayout
+  title="Resume"
+  description={`Resume of ${author.name}, backend engineer working on distributed systems and AI. View it online or download the PDF.`}
+>
+  <header class="resume-header">
+    <div>
+      <h1>Resume</h1>
+      <p class="text-muted">
+        Backend engineer · distributed systems · AI. {author.location}, open to remote and relocation.
+        <span class="resume-updated font-mono">updated {author.resumeUpdated}</span>
+      </p>
+    </div>
+    <div class="resume-actions">
+      <a href={pdf} download={fileName} class="btn btn-primary">download pdf <span aria-hidden="true">↓</span></a>
+      <a href={pdf} target="_blank" rel="noopener noreferrer" class="btn">open in new tab <span aria-hidden="true">↗</span></a>
+    </div>
+  </header>
+
+  <div class="resume-viewer">
+    <object data={`${pdf}#view=FitH&toolbar=0`} type="application/pdf" aria-label={`${author.name} resume (PDF)`}>
+      <div class="resume-fallback">
+        <p>Your browser can't show the PDF inline.</p>
+        <a href={pdf} download={fileName} class="btn btn-primary">download pdf <span aria-hidden="true">↓</span></a>
+      </div>
+    </object>
+  </div>
+
+  <div class="resume-mobile">
+    <p class="font-mono resume-mobile-file">{fileName} · 1 page</p>
+    <p class="text-muted">Phones don't show PDFs inline well, so it opens in your phone's PDF viewer.</p>
+    <div class="resume-actions">
+      <a href={pdf} target="_blank" rel="noopener noreferrer" class="btn btn-primary">view resume <span aria-hidden="true">↗</span></a>
+      <a href={pdf} download={fileName} class="btn">download <span aria-hidden="true">↓</span></a>
+    </div>
+  </div>
+
+  <p class="resume-note text-muted">
+    Prefer the short version? The <a href="/#work" class="text-link">work section</a> on the homepage covers the
+    highlights.
+  </p>
+</BaseLayout>
+
+<style>
+  .resume-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: var(--space-6);
+    flex-wrap: wrap;
+    margin-bottom: var(--space-6);
+  }
+
+  .resume-header h1 {
+    margin-bottom: var(--space-2);
+  }
+
+  .resume-header p {
+    margin: 0;
+    font-size: var(--text-sm);
+  }
+
+  .resume-updated {
+    display: block;
+    margin-top: 4px;
+    font-size: var(--text-xs);
+    color: var(--text-faint);
+  }
+
+  .resume-actions {
+    display: flex;
+    gap: var(--space-3);
+    flex-wrap: wrap;
+  }
+
+  .resume-viewer {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    background: var(--bg-surface);
+    box-shadow: 0 24px 60px -36px rgba(0, 0, 0, 0.5);
+  }
+
+  .resume-viewer object {
+    display: block;
+    width: 100%;
+    height: min(85vh, 1100px);
+  }
+
+  .resume-fallback {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-3);
+    padding: var(--space-8);
+  }
+
+  .resume-note {
+    margin-top: var(--space-4);
+    font-size: var(--text-sm);
+  }
+
+  .resume-mobile {
+    display: none;
+    padding: var(--space-6);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--bg-surface);
+  }
+
+  .resume-mobile p {
+    font-size: var(--text-sm);
+  }
+
+  .resume-mobile-file {
+    color: var(--text);
+    margin-bottom: var(--space-2);
+  }
+
+  /* Phones mostly can't render inline PDFs: swap the frame for a card. */
+  @media (max-width: 640px) {
+    .resume-viewer,
+    .resume-header .resume-actions {
+      display: none;
+    }
+
+    .resume-mobile {
+      display: block;
+    }
+  }
+</style>

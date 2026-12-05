@@ -7,7 +7,12 @@ const { author, socials } = siteConfig;
 
 <footer class="site-footer">
   <div class="site-container footer-inner">
+    <p class="footer-status font-mono">
+      <span class="footer-dot" aria-hidden="true"></span>
+      all systems boring · © {currentYear} {author.name}
+    </p>
     <div class="footer-links">
+      <a href="/resume/" class="footer-link font-mono">resume</a>
       <a href="/rss.xml" class="footer-link font-mono" title="RSS Feed">rss</a>
       {
         socials.map((social) => (
@@ -37,8 +42,24 @@ const { author, socials } = siteConfig;
   .footer-inner {
     display: flex;
     justify-content: space-between;
-    align-items: flex-start;
+    align-items: center;
     gap: var(--space-6);
+  }
+
+  .footer-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    font-size: var(--text-xs);
+    color: var(--text-faint);
+  }
+
+  .footer-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
   }
 
   .colophon-title {

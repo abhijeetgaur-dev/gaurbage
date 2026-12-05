@@ -1,0 +1,28 @@
+# Rebuilds the site every night so the open source section (fetched from GitHub at build time)
+# picks up newly merged PRs even on days with no pushes.
+#
+# Setup (once):
+#   1. Cloudflare dashboard → your Pages project → Settings → Builds → Deploy hooks → Add (branch: main)
+#   2. GitHub repo → Settings → Secrets and variables → Actions → New secret
+#      name: CLOUDFLARE_DEPLOY_HOOK, value: the hook URL from step 1
+name: nightly rebuild
+
+on:
+  schedule:
+    - cron: '30 20 * * *' # 20:30 UTC = 02:00 IST
+  workflow_dispatch: # lets you trigger it by hand from the Actions tab
+
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger Cloudflare build
+        env:
+          HOOK: ${{ secrets.CLOUDFLARE_DEPLOY_HOOK }}
+        run: |
+          if [ -z "$HOOK" ]; then
+            echo "::warning::CLOUDFLARE_DEPLOY_HOOK secret is not set; nothing to trigger."
+            exit 0
+          fi
+          curl -fsS -X POST "$HOOK"
+          echo "Rebuild triggered."

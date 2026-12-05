@@ -1,100 +1,121 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import NowSnapshot from '../components/NowSnapshot.astro';
+import LogPanel from '../components/LogPanel.astro';
+import Experience from '../components/Experience.astro';
 import NoteCard from '../components/NoteCard.astro';
 import OpenSource from '../components/OpenSource.astro';
-// import ThingCard from '../components/ThingCard.astro';
 import { getCollection } from 'astro:content';
 import { siteConfig } from '../data/siteConfig';
 
-const { author } = siteConfig;
+const { author, metrics, skills, socials } = siteConfig;
+const github = socials.find((s) => s.name === 'GitHub');
 
-// Fetch notes sorted by publishedAt desc
 const allNotes = await getCollection('notes', ({ data }) => !data.draft);
 const recentNotes = allNotes
   .sort((a, b) => b.data.publishedAt.getTime() - a.data.publishedAt.getTime())
   .slice(0, 4);
-
-// Fetch featured things
-const allThings = await getCollection('things');
-const featuredThings = allThings
-  .sort((a, b) => a.data.order - b.data.order)
-  .slice(0, 3);
 ---
 
-<BaseLayout wide={true} schemaType="profile">
-  <!-- Introduction & About -->
-  <section class="intro-section">
-    <div class="intro-layout">
-      <div class="intro-content">
-        <h1 class="intro-title">{author.name}</h1>
-        <p class="intro-lead">
-          {author.lead}
-        </p>
+<BaseLayout schemaType="profile">
+  <!-- Hero -->
+  <section class="hero">
+    <p class="hero-eyebrow font-mono">
+      {author.name} · backend engineer @ 4 Way Technologies
+    </p>
 
-        <div class="intro-body">
-          <p class="intro-text text-muted">
-            Hey there, and welcome to <em>Gaurbage.com</em>. Yes, it's a pun — Gaur + garbage.
-            (Groan, I know. Now you know exactly the kind of humor you're dealing with.)
-          </p>
+    <div class="hero-top">
+    <div class="hero-text">
 
-          <p class="intro-text text-muted">
-            I'm a <strong>backend engineer</strong>, currently a Software Development Engineer at <a href="https://4waytechnologies.com/" target="_blank" rel="noopener noreferrer" class="text-link"><strong>4 Way Technologies</strong><span class="arrow">↗</span></a>,
-            previously at <a href="https://volksenergie.in/" target="_blank" rel="noopener noreferrer" class="text-link"><strong>Volks Energie</strong><span class="arrow">↗</span></a>, and I interned at <a href="https://www.absite.in/" target="_blank" rel="noopener noreferrer" class="text-link"><strong>ABS Technologies</strong><span class="arrow">↗</span></a> before that.
-          </p>
+    <h1 class="hero-title">
+      I make messy systems <span class="hero-em">boring.</span>
+    </h1>
 
-          <p class="intro-text text-muted">
-            Most of my time goes into the parts of a system that have to be right: <strong>APIs</strong>, <strong>queues</strong>,
-            <strong>databases</strong>, and the <strong>infra</strong> that keeps them running. I like systems that fail loudly,
-            retry safely, and never do the same thing twice. Lately I'm also building with <strong>AI</strong>: agents, RAG and my
-            own <strong>MCP</strong> server, which turns out to be mostly a backend problem anyway.
-          </p>
+    <p class="hero-sub">
+      APIs, queues and event-driven backends that don't drop, duplicate or surprise. Right now that's a
+      gRPC payment platform serving ~50K users. Before that, search and RAG over 100M video frames.
+    </p>
 
-          <p class="intro-text text-muted">
-            Outside work, I send small fixes to <strong>open source</strong> projects I use, like
-            <a href="https://github.com/kubernetes/kubernetes" target="_blank" rel="noopener noreferrer" class="text-link">Kubernetes<span class="arrow">↗</span></a>,
-            <a href="https://github.com/meshery/meshery" target="_blank" rel="noopener noreferrer" class="text-link">Meshery<span class="arrow">↗</span></a> and
-            <a href="https://github.com/livekit/agents" target="_blank" rel="noopener noreferrer" class="text-link">LiveKit<span class="arrow">↗</span></a>.
-            It's the best way I know to see how really good codebases are put together.
-          </p>
+    <div class="hero-actions">
+      <a href="/resume/" class="btn btn-primary">resume <span aria-hidden="true">↓</span></a>
+      {
+        github && (
+          <a href={github.url} target="_blank" rel="noopener noreferrer" class="btn">
+            github <span aria-hidden="true">↗</span>
+          </a>
+        )
+      }
+      <a href="/contact/" class="btn">get in touch <span aria-hidden="true">→</span></a>
+    </div>
+    </div>
 
-          <p class="intro-text text-muted">
-            I love going into the nooks and crannies of how things actually work — pulling things apart until I really get them.
-          </p>
+    <img
+      src={author.avatar || '/abhijeet-gaur.webp'}
+      alt={author.name}
+      class="hero-avatar"
+      width="200"
+      height="250"
+      loading="eager"
+      fetchpriority="high"
+    />
+    </div>
 
-          <p class="intro-text text-muted">
-            This site is basically a window into what I'm up to. Feel free to <a href="/contact" class="text-link">connect</a> if you want to talk shop, collaborate, or just nerd out about backend, infra or AI.
-          </p>
-        </div>
-      </div>
-
-      <div class="intro-media">
-        <img
-          src={author.avatar || '/avatar.jpg'}
-          alt={`${author.name} — ${author.role}`}
-          class="intro-avatar"
-          width="280"
-          height="350"
-          loading="eager"
-          fetchpriority="high"
-          onerror="this.onerror=null;this.src='/avatar.svg';"
-        />
-      </div>
+    <div class="hero-log">
+      <LogPanel />
     </div>
   </section>
 
-  <!-- Now Widget -->
-  <NowSnapshot />
+  <!-- By the numbers -->
+  <section class="metrics" aria-label="By the numbers">
+    {
+      metrics.map((m) => (
+        <div class="metric">
+          <p class="metric-value font-mono">{m.value}</p>
+          <p class="metric-label">{m.label}</p>
+          <p class="metric-context">{m.context}</p>
+        </div>
+      ))
+    }
+  </section>
+
+  <!-- Work -->
+  <section class="home-section" id="work">
+    <h2 class="section-heading">
+      <span class="section-index">01</span> work
+      <a href="/resume/" class="section-aside">full resume ↗</a>
+    </h2>
+    <Experience />
+  </section>
 
   <!-- Open source, pulled from GitHub at build time -->
-  <OpenSource />
+  <section class="home-section" id="open-source">
+    <OpenSource index="02" />
+  </section>
 
-  <!-- Recent Notes Section -->
-  <section class="home-section">
-    <div class="section-header">
-      <h2 class="section-title">Recent Notes</h2>
-      <a href="/notes" class="section-link font-mono">all notes ({allNotes.length}) ↗</a>
-    </div>
+  <!-- Stack -->
+  <section class="home-section" id="stack">
+    <h2 class="section-heading"><span class="section-index">03</span> stack</h2>
+    <dl class="stack">
+      {
+        skills.map((g) => (
+          <div class="stack-row">
+            <dt class="stack-label font-mono">{g.label}</dt>
+            <dd class="stack-items">
+              {g.items.map((item) => (
+                <span class="badge">{item}</span>
+              ))}
+            </dd>
+          </div>
+        ))
+      }
+    </dl>
+  </section>
+
+  <!-- Writing -->
+  <section class="home-section" id="writing">
+    <h2 class="section-heading">
+      <span class="section-index">04</span> writing
+      <a href="/notes/" class="section-aside">all notes ({allNotes.length}) ↗</a>
+    </h2>
     <div class="notes-list">
       {
         recentNotes.map((note) => (
@@ -110,195 +131,268 @@ const featuredThings = allThings
     </div>
   </section>
 
-  <!-- Selected Things Section (hidden for now) -->
-  <!--
-  <section class="home-section">
-    <div class="section-header">
-      <h2 class="section-title">Things Built & Explored</h2>
-      <a href="/things" class="section-link font-mono">all things ({allThings.length}) ↗</a>
-    </div>
-    <div class="things-list">
-      {
-        featuredThings.map((thing) => (
-          <ThingCard
-            title={thing.data.title}
-            description={thing.data.description}
-            year={thing.data.year}
-            status={thing.data.status}
-            statusLabel={thing.data.statusLabel}
-            tags={thing.data.tags}
-            repo={thing.data.repo}
-            url={thing.data.url}
-          />
-        ))
-      }
+  <!-- About -->
+  <section class="home-section" id="about">
+    <h2 class="section-heading"><span class="section-index">05</span> about</h2>
+    <div class="about">
+      <div class="about-text">
+        <p>
+          Most of my time goes into the parts of a system that have to be right: <strong>APIs</strong>,
+          <strong>queues</strong>, <strong>databases</strong>, and the <strong>infra</strong> that keeps them running.
+          I like systems that fail loudly, retry safely, and never do the same thing twice.
+        </p>
+        <p>
+          Lately I'm also building with <strong>AI</strong>: retrieval, RAG and agents that call real tools, which
+          turns out to be mostly a backend problem anyway. Outside work I send small fixes upstream to
+          <a href="https://github.com/kubernetes/kubernetes" target="_blank" rel="noopener noreferrer" class="text-link">Kubernetes<span class="arrow">↗</span></a>,
+          <a href="https://github.com/meshery/meshery" target="_blank" rel="noopener noreferrer" class="text-link">Meshery<span class="arrow">↗</span></a> and
+          <a href="https://github.com/livekit/agents" target="_blank" rel="noopener noreferrer" class="text-link">LiveKit<span class="arrow">↗</span></a>,
+          because it's the best way I know to see how really good codebases are put together.
+        </p>
+        <p class="about-aside">
+          <span class="font-mono">why "gaurbage"?</span> Gaur + garbage. It's where the stuff that survives garbage
+          collection in my head ends up. The engineering is serious; the domain name is not.
+        </p>
+      </div>
     </div>
   </section>
-  -->
 
-  <!-- Closing / Contact Hint -->
-  <section class="connect-prompt">
-    <p class="text-muted">
-      Want to talk shop, collaborate, or nerd out about backend, infra or AI?
+  <!-- Closing -->
+  <section class="connect">
+    <p class="connect-title">Have a system that should be more boring?</p>
+    <p class="connect-sub text-muted">
+      Open to backend, distributed systems and AI infrastructure roles, remote or relocation.
     </p>
-    <a href="/contact" class="connect-btn font-mono">
-      get in touch <span>→</span>
-    </a>
+    <div class="hero-actions">
+      <a href="/contact/" class="btn btn-primary">get in touch <span aria-hidden="true">→</span></a>
+      <a href={`mailto:${author.email}`} class="btn">{author.email}</a>
+    </div>
   </section>
 </BaseLayout>
 
 <style>
-  .intro-section {
-    margin-bottom: var(--space-8);
+  /* Hero */
+  .hero {
+    padding-top: var(--space-8);
+    margin-bottom: var(--space-12);
   }
 
-  .intro-layout {
+  .hero-top {
     display: grid;
-    grid-template-columns: minmax(0, 680px) 300px;
-    gap: clamp(2rem, 5vw, 4.5rem);
+    /* side by side at every width except small phones; the photo shrinks with the window */
+    grid-template-columns: minmax(0, 1fr) clamp(110px, 22vw, 200px);
+    gap: clamp(var(--space-6), 4vw, var(--space-12));
     align-items: start;
   }
 
-  .intro-content {
-    max-width: 680px;
-  }
-
-  .intro-media {
-    position: sticky;
-    top: calc(var(--space-12) + 50px);
-    padding-left: 24px;
-    display: flex;
-    justify-content: flex-start;
-  }
-
-  .intro-avatar {
+  .hero-avatar {
     width: 100%;
-    max-width: 300px;
     aspect-ratio: 4 / 5;
     object-fit: cover;
     object-position: center top;
-    border-radius: 28px;
+    border-radius: var(--radius-lg);
     border: 1px solid var(--border);
-    background-color: var(--bg-surface);
-    box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.08);
-    transition: border-color var(--transition-base), box-shadow var(--transition-base);
+    filter: grayscale(0.25);
+    /* line the photo's top edge up with the cap height of the headline */
+    margin-top: 0.6rem;
   }
 
-  :global([data-theme="dark"]) .intro-avatar {
-    box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.45);
-  }
-
-  .home-section,
-  :global(.now-snapshot),
-  .connect-prompt {
-    max-width: 680px;
-  }
-
-  @media (max-width: 960px) {
-    .intro-layout {
-      display: block;
+  @media (max-width: 480px) {
+    .hero-top {
+      grid-template-columns: 1fr;
+      gap: var(--space-6);
     }
 
-    .intro-media {
-      display: none;
+    .hero-avatar {
+      max-width: 150px;
+      grid-row: 1;
+      margin-top: 0;
     }
   }
 
-  .intro-title {
-    font-size: var(--text-2xl);
-    font-weight: 700;
-    margin-bottom: var(--space-3);
-  }
-
-  .intro-lead {
-    font-size: var(--text-lg);
-    line-height: var(--leading-relaxed);
-    color: var(--text);
-    margin-bottom: var(--space-3);
-  }
-
-  .intro-body {
-    margin-top: var(--space-4);
-  }
-
-  .intro-text {
-    font-size: var(--text-base);
-    line-height: var(--leading-relaxed);
-    margin-bottom: var(--space-4);
-  }
-
-  .intro-text:last-child {
-    margin-bottom: 0;
-  }
-
-  .intro-text code {
-    font-family: var(--font-mono);
+  .hero-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
     font-size: var(--text-xs);
-    background-color: var(--code-bg);
-    padding: 2px 6px;
-    border-radius: var(--radius-sm);
-    border: 1px solid var(--code-border);
-  }
-
-  .intro-text strong {
-    color: var(--text);
-  }
-
-  .home-section {
-    margin: var(--space-12) 0;
-  }
-
-  .section-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
+    color: var(--text-muted);
     margin-bottom: var(--space-6);
   }
 
-  .section-title {
-    font-size: var(--text-lg);
+  .hero-title {
+    font-size: var(--text-hero);
     font-weight: 600;
+    letter-spacing: -0.035em;
+    line-height: 1.05;
+    margin-bottom: var(--space-6);
+    max-width: 14ch;
+  }
+
+  .hero-em {
+    color: var(--accent);
+  }
+
+  .hero-sub {
+    font-size: var(--text-lg);
+    color: var(--text-muted);
+    line-height: var(--leading-relaxed);
+    max-width: 60ch;
+    margin-bottom: var(--space-8);
+  }
+
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+  }
+
+  .hero-log {
+    margin-top: var(--space-12);
+  }
+
+  /* Metrics */
+  .metrics {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--bg-surface);
+    margin-bottom: var(--space-16);
+    overflow: hidden;
+  }
+
+  .metric {
+    padding: var(--space-5);
+    border-left: 1px solid var(--border);
+  }
+
+  .metric:first-child {
+    border-left: 0;
+  }
+
+  .metric p {
     margin: 0;
   }
 
-  .section-link {
+  .metric-value {
+    font-size: var(--text-2xl);
+    font-weight: 600;
+    color: var(--accent);
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+  }
+
+  .metric-label {
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--text);
+    margin-top: 4px !important;
+  }
+
+  .metric-context {
     font-size: var(--text-xs);
     color: var(--text-muted);
-    text-decoration: none;
-    transition: color var(--transition-fast);
+    line-height: var(--leading-normal);
+    margin-top: 6px !important;
   }
 
-  .section-link:hover {
-    color: var(--accent);
-    text-decoration: underline;
+  @media (max-width: 760px) {
+    .metrics {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .metric:nth-child(3) {
+      border-left: 0;
+    }
+
+    .metric:nth-child(n + 3) {
+      border-top: 1px solid var(--border);
+    }
   }
 
-  .connect-prompt {
-    margin-top: var(--space-12);
+  /* Sections */
+  .home-section {
+    margin-bottom: var(--space-16);
+    scroll-margin-top: 90px;
+  }
+
+  /* Stack */
+  .stack {
     display: flex;
     flex-direction: column;
-    align-items: flex-start;
-    gap: var(--space-2);
+    gap: var(--space-3);
   }
 
-  .connect-prompt p {
-    margin: 0;
-    font-size: var(--text-sm);
+  .stack-row {
+    display: grid;
+    grid-template-columns: 9.5rem minmax(0, 1fr);
+    gap: var(--space-6);
+    align-items: baseline;
   }
 
-  .connect-btn {
-    display: inline-flex;
-    align-items: center;
+  .stack-label {
+    font-size: var(--text-xs);
+    color: var(--text-faint);
+  }
+
+  .stack-items {
+    display: flex;
+    flex-wrap: wrap;
     gap: 6px;
-    font-size: var(--text-sm);
-    color: var(--accent);
-    text-decoration: none;
-    font-weight: 500;
-    transition: gap var(--transition-fast);
   }
 
-  .connect-btn:hover {
-    gap: 10px;
-    text-decoration: underline;
+  @media (max-width: 640px) {
+    .stack-row {
+      grid-template-columns: 1fr;
+      gap: var(--space-2);
+    }
+  }
+
+  .notes-list {
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* About */
+  .about-text p {
+    color: var(--text-muted);
+    max-width: 62ch;
+  }
+
+  .about-text strong {
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  .about-aside {
+    font-size: var(--text-sm);
+    padding-left: var(--space-4);
+    border-left: 2px solid var(--border);
+  }
+
+  .about-aside .font-mono {
+    color: var(--text);
+    font-size: var(--text-xs);
+    margin-right: 6px;
+  }
+
+  /* Closing */
+  .connect {
+    padding: var(--space-8);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--bg-surface);
+  }
+
+  .connect-title {
+    font-size: var(--text-xl);
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    margin-bottom: var(--space-2);
+  }
+
+  .connect-sub {
+    font-size: var(--text-sm);
+    margin-bottom: var(--space-6);
   }
 </style>

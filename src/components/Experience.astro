@@ -1,0 +1,173 @@
+---
+import { siteConfig } from '../data/siteConfig';
+
+const { experience } = siteConfig;
+---
+
+<ol class="timeline">
+  {
+    experience.map((role) => (
+      <li class:list={['role', { current: role.current }]}>
+        <div class="role-meta font-mono">
+          <span class="role-period">{role.period}</span>
+          {role.current && <span class="role-badge">current</span>}
+        </div>
+
+        <div class="role-body">
+          <h3 class="role-title">
+            {role.title}
+            <span class="role-at"> · </span>
+            {role.companyUrl ? (
+              <a href={role.companyUrl} target="_blank" rel="noopener noreferrer" class="role-company">
+                {role.company}
+                <span class="arrow">↗</span>
+              </a>
+            ) : (
+              <span class="role-company">{role.company}</span>
+            )}
+          </h3>
+
+          <p class="role-summary">{role.summary}</p>
+
+          <ul class="role-highlights">
+            {role.highlights.map((h) => (
+              <li>{h}</li>
+            ))}
+          </ul>
+
+          <ul class="role-stack" aria-label="Technologies">
+            {role.stack.map((t) => (
+              <li class="badge">{t}</li>
+            ))}
+          </ul>
+        </div>
+      </li>
+    ))
+  }
+</ol>
+
+<style>
+  .timeline {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .role {
+    display: grid;
+    grid-template-columns: 9.5rem minmax(0, 1fr);
+    gap: var(--space-6);
+    padding: var(--space-6) 0;
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  .role:first-child {
+    border-top: 0;
+    padding-top: 0;
+  }
+
+  .role-meta {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    font-size: var(--text-xs);
+    color: var(--text-faint);
+    padding-top: 3px;
+  }
+
+  .role.current .role-period {
+    color: var(--text-muted);
+  }
+
+  .role-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--accent);
+  }
+
+  .role-badge::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-subtle);
+  }
+
+  .role-title {
+    font-size: var(--text-base);
+    font-weight: 600;
+    margin: 0 0 var(--space-2);
+    line-height: var(--leading-normal);
+  }
+
+  .role-at {
+    color: var(--text-faint);
+    font-weight: 400;
+  }
+
+  .role-company {
+    color: var(--text);
+    text-decoration: none;
+  }
+
+  a.role-company:hover {
+    color: var(--accent);
+  }
+
+  .role-company .arrow {
+    font-family: var(--font-mono);
+    font-size: 0.8em;
+    color: var(--text-faint);
+    margin-left: 2px;
+  }
+
+  .role-summary {
+    color: var(--text);
+    font-size: var(--text-sm);
+    line-height: var(--leading-relaxed);
+    margin-bottom: var(--space-3);
+  }
+
+  .role-highlights {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    margin-bottom: var(--space-4);
+  }
+
+  .role-highlights li {
+    position: relative;
+    padding-left: 1.1rem;
+    font-size: var(--text-sm);
+    color: var(--text-muted);
+    line-height: var(--leading-relaxed);
+  }
+
+  .role-highlights li::before {
+    content: '›';
+    position: absolute;
+    left: 0;
+    color: var(--accent);
+    font-family: var(--font-mono);
+  }
+
+  .role-stack {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  @media (max-width: 640px) {
+    .role {
+      grid-template-columns: 1fr;
+      gap: var(--space-2);
+    }
+
+    .role-meta {
+      flex-direction: row;
+      gap: var(--space-3);
+    }
+  }
+</style>

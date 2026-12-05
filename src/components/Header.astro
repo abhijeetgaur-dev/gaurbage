@@ -1,5 +1,6 @@
 ---
 import ThemeToggle from './ThemeToggle.astro';
+import { siteConfig } from '../data/siteConfig';
 
 interface Props {
   currentPath?: string;
@@ -7,14 +8,10 @@ interface Props {
 
 const { currentPath = Astro.url.pathname } = Astro.props;
 
-const navItems = [
-  { href: '/notes', label: 'notes' },
-  { href: '/now', label: 'now' },
-  { href: '/contact', label: 'contact' },
-];
+const navItems = siteConfig.navigation;
 
 const isCurrent = (href: string) => {
-  if (href === '/') return currentPath === '/';
+  if (href === '/' || href.startsWith('/#')) return false;
   return currentPath.startsWith(href);
 };
 ---
@@ -24,6 +21,7 @@ const isCurrent = (href: string) => {
     <a href="/" class="brand" aria-label="Gaurbage home">
       <span class="brand-eyebrow">abhijeet gaur's</span>
       <span class="brand-main">
+        <span class="status-indicator" aria-hidden="true"></span>
         <span class="brand-text">gaurbage</span>
       </span>
     </a>
@@ -70,19 +68,15 @@ const isCurrent = (href: string) => {
     }
   }
 
-  @media (min-width: 1024px) {
-    .site-header {
-      padding-left: var(--gutter-left);
-      padding-right: var(--space-8);
-    }
-  }
 
   .header-inner {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: var(--space-4);
-    max-width: var(--header-max-width, 1200px);
+    /* same column as the page content */
+    max-width: calc(var(--max-width) - var(--space-16));
+    margin: 0 auto;
   }
 
   .brand {
@@ -121,9 +115,9 @@ const isCurrent = (href: string) => {
     width: 7px;
     height: 7px;
     border-radius: 50%;
-    background-color: var(--status-stable);
+    background-color: var(--accent);
     display: inline-block;
-    box-shadow: 0 0 0 2px color-mix(in srgb, var(--status-stable) 25%, transparent);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 25%, transparent);
   }
 
   .nav-container {
@@ -161,7 +155,7 @@ const isCurrent = (href: string) => {
     align-items: center;
   }
 
-  @media (max-width: 540px) {
+  @media (max-width: 600px) {
     .header-inner {
       flex-direction: column;
       align-items: flex-start;

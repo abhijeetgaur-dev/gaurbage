@@ -25,7 +25,8 @@ const personSchema: Record<string, any> = {
   '@type': 'Person',
   '@id': `${siteConfig.siteUrl}/#person`,
   name: siteConfig.author.name,
-  alternateName: ['gaurbage', 'gaurabhijeet', 'abhijeetgaurdev'],
+  // other spellings people search for, plus handles
+  alternateName: ['Abhijit Gaur', 'Abhijeet Gaur', 'gaurbage', 'gaurabhijeet', 'abhijeetgaurdev'],
   url: siteConfig.siteUrl,
   image: `${siteConfig.siteUrl}/abhijeet-gaur.jpg`,
   jobTitle: siteConfig.author.role || 'Software Development Engineer',
