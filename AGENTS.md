@@ -23,7 +23,7 @@ Don't lead with one niche (payments, DevOps, a single language). Keep it consist
 Dark-first "ops log" style taken from his banners: near-black background, cream text, muted green accent (`--accent`), faint grid paper, Inter + JetBrains Mono (self-hosted via @fontsource). Tokens in `src/styles/tokens.css`. Section headings use the shared `.section-heading` class ("01  work ───").
 
 ## Voice
-- Serious first, warm second. Lead with evidence (what he built, numbers). The Gaur + garbage pun stays, but in the about section, not the hero.
+- Serious first, warm second. Lead with evidence (what he built, numbers). The Gaur + garbage pun stays: it sits in the hero as the "why gaurbage?" aside, below the intro and above the buttons.
 - No em dashes in new copy.
 - Proper nouns and acronyms keep their real capitals: Kubernetes, LiveKit, AWS, RAG, MCP, AI.
 - Don't invent facts about his work; ask him.

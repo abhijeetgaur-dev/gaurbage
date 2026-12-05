@@ -35,6 +35,12 @@ const recentNotes = allNotes
       gRPC payment platform serving ~50K users. Before that, search and RAG over 100M video frames.
     </p>
 
+    <p class="hero-aside">
+      <span class="font-mono">why "gaurbage"?</span> Gaur + garbage. Yes, it's a pun. (Groan, I know. Now you
+      know exactly the kind of humor you're dealing with.)<br />
+      <em class="hero-aside-punch">The engineering is serious; the domain name is not :)</em>
+    </p>
+
     <div class="hero-actions">
       <a href="/resume/" class="btn btn-primary">resume <span aria-hidden="true">↓</span></a>
       {
@@ -149,10 +155,6 @@ const recentNotes = allNotes
           <a href="https://github.com/livekit/agents" target="_blank" rel="noopener noreferrer" class="text-link">LiveKit<span class="arrow">↗</span></a>,
           because it's the best way I know to see how really good codebases are put together.
         </p>
-        <p class="about-aside">
-          <span class="font-mono">why "gaurbage"?</span> Gaur + garbage. It's where the stuff that survives garbage
-          collection in my head ends up. The engineering is serious; the domain name is not.
-        </p>
       </div>
     </div>
   </section>
@@ -237,7 +239,39 @@ const recentNotes = allNotes
     color: var(--text-muted);
     line-height: var(--leading-relaxed);
     max-width: 60ch;
+    margin-bottom: var(--space-6);
+  }
+
+  .hero-aside {
+    font-size: var(--text-sm);
+    color: var(--text-muted);
+    line-height: var(--leading-relaxed);
+    max-width: 62ch;
+    padding-left: var(--space-4);
+    border-left: 2px solid var(--border);
     margin-bottom: var(--space-8);
+  }
+
+  /* styled like a code comment, to match the terminal look */
+  .hero-aside-punch {
+    display: inline-block;
+    margin-top: var(--space-1);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    font-style: italic;
+    color: var(--accent);
+  }
+
+  .hero-aside-punch::before {
+    content: '// ';
+    color: var(--text-faint);
+    font-style: normal;
+  }
+
+  .hero-aside .font-mono {
+    color: var(--text);
+    font-size: var(--text-xs);
+    margin-right: 6px;
   }
 
   .hero-actions {
@@ -364,17 +398,6 @@ const recentNotes = allNotes
     font-weight: 600;
   }
 
-  .about-aside {
-    font-size: var(--text-sm);
-    padding-left: var(--space-4);
-    border-left: 2px solid var(--border);
-  }
-
-  .about-aside .font-mono {
-    color: var(--text);
-    font-size: var(--text-xs);
-    margin-right: 6px;
-  }
 
   /* Closing */
   .connect {
