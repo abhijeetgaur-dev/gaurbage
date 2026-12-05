@@ -3,9 +3,10 @@
 // If GitHub can't be reached during a build, the fallback list below is used instead (without counts),
 // so a deploy never fails because of it. Set GITHUB_TOKEN in the build environment to avoid rate limits.
 const USER = 'abhijeetgaur-dev';
-// Not open source: own repos and employers' repos. Excluded in the query itself, because the
-// work repos alone have more PRs than one page of search results.
-const SKIP_OWNERS = [USER, 'krgyaan', 'Volks-Energie-Pvt-Ltd'];
+// Not counted: own repos, employers' repos, and classmates' university lab repos (arya2004).
+// Excluded in the query itself, because the work repos alone have more PRs than one page
+// of search results.
+const SKIP_OWNERS = [USER, 'krgyaan', 'Volks-Energie-Pvt-Ltd', 'arya2004'];
 const MAX_ITEMS = 5;
 
 interface Props {

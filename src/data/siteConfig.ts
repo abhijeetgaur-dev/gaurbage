@@ -152,9 +152,9 @@ export const siteConfig: SiteConfig = {
       stack: ['OpenCLIP', 'FAISS', 'LanceDB', 'SQLite FTS5', 'RAG', 'GitHub Actions', 'Prometheus'],
     },
     {
-      company: 'ABS Services',
+      company: 'ABS Technologies',
       companyUrl: 'https://www.absite.in/',
-      title: 'Backend Developer (promoted from intern)',
+      title: 'Software Engineer',
       period: 'Aug 2024 – Jul 2025',
       summary: 'Backend for internal ERP and business applications: billing, inventory, production tracking and recruitment.',
       highlights: [
@@ -170,7 +170,7 @@ export const siteConfig: SiteConfig = {
     { label: 'languages', items: ['TypeScript', 'Python', 'Go', 'SQL', 'JavaScript'] },
     { label: 'backend', items: ['Node.js', 'NestJS', 'Express', 'gRPC', 'REST', 'Microservices'] },
     { label: 'data & messaging', items: ['PostgreSQL', 'MongoDB', 'SQLite', 'Amazon SQS'] },
-    { label: 'cloud & infra', items: ['AWS Lambda', 'API Gateway', 'SQS', 'Docker', 'Linux', 'Nginx'] },
+    { label: 'cloud & infra', items: ['AWS Lambda', 'API Gateway', 'Docker', 'Linux', 'Nginx'] },
     { label: 'observability & ci', items: ['Prometheus', 'Grafana', 'Axiom', 'GitHub Actions'] },
     { label: 'ai & retrieval', items: ['RAG', 'Embeddings', 'FAISS', 'LanceDB', 'OpenCLIP', 'Hybrid search'] },
   ],
