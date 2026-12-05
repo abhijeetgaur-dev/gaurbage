@@ -43,14 +43,14 @@ export interface SiteConfig {
 export const siteConfig: SiteConfig = {
   siteUrl: 'https://gaurbage.com',
   siteName: 'Gaurbage',
-  title: 'Abhijeet Gaur — Software Engineer | Gaurbage',
+  title: 'Abhijeet Gaur — Backend Engineer | Gaurbage',
   description:
-    'Abhijeet Gaur is a Software Development Engineer specializing in backend systems, DevOps, and cloud infrastructure. Personal website, technical notes, and projects.',
+    'Abhijeet Gaur is a backend engineer building APIs, distributed systems and AI agents, and contributing to open source projects like Kubernetes, Meshery and LiveKit. Personal website, technical notes, and what he is working on now.',
   author: {
     name: 'Abhijeet Gaur',
     role: 'Software Development Engineer',
     lead:
-      'Software engineer · Backend · DevOps · Infra',
+      'Backend engineer · APIs, distributed systems & infra · building with AI',
     bio: [
       "This is Gaurbage — yes, Gaur + garbage, that's my humor for you. It's my personal corner of the internet, not really a portfolio in the usual sense. I use it to write about things I'm building, things I'm learning, and stuff that survived garbage collection in my head.",
       "I work across the stack, but I’ve always been more curious about what happens behind the scenes.",
@@ -70,47 +70,57 @@ export const siteConfig: SiteConfig = {
       name: 'X / Twitter',
       handle: '@abhijeetgaurdev',
       url: 'https://x.com/abhijeetgaurdev',
-      description: 'I try to be active on X',
-  },
+      description: 'Small engineering things I learn while building',
+    },
     {
       name: 'LinkedIn',
       handle: 'gaurabhijeet',
       url: 'https://www.linkedin.com/in/gaurabhijeet/',
-      description: 'Not so active LinkedIn Profile',
+      description: 'Work history and the more formal version of me',
     },
   ],
   now: {
-    lastUpdated: 'September 2026',
+    lastUpdated: 'December 2026',
     items: [
-      { label: 'building', text: 'translation portal for i18n keys & environment sync' },
-      { label: 'studying', text: 'JavaScript Promises internals under the hood' },
-      { label: 'exploring', text: 'AWS AI infrastructure (Bedrock & SageMaker)' },
+      { label: 'building', text: 'backend systems at 4 Way Technologies, and my own MCP server on the side' },
+      { label: 'shipping', text: 'small fixes upstream to Kubernetes, Meshery and LiveKit' },
+      { label: 'exploring', text: 'AI agents that call real tools, and how to make them reliable' },
     ],
     building: [
+      {
+        title: 'My own MCP server',
+        description:
+          "Building an MCP server so AI agents can use real tools instead of just talking about them. The model is the easy part. Everything around it is plain backend work, and that's the part I enjoy.",
+      },
+      {
+        title: 'Open source',
+        description:
+          'Sending small fixes to projects I use and want to understand better. So far that has meant <a href="https://github.com/kubernetes/kubernetes" target="_blank" rel="noopener noreferrer" class="text-link">kubectl <span class="arrow">↗</span></a>, <a href="https://github.com/meshery/meshery" target="_blank" rel="noopener noreferrer" class="text-link">mesheryctl <span class="arrow">↗</span></a>, <a href="https://github.com/livekit/agents" target="_blank" rel="noopener noreferrer" class="text-link">LiveKit Agents <span class="arrow">↗</span></a>, and making sure <a href="https://github.com/tabloy/keygate" target="_blank" rel="noopener noreferrer" class="text-link">Keygate <span class="arrow">↗</span></a> replicas never send the same webhook twice.',
+      },
       {
         title: 'Translation platform',
         description:
           "Building a translation portal for managing i18n keys and their translations. While building it, I'm also exploring how to make it different from existing platforms like Tolgee, and getting into version control systems to manage different environments and keep them in sync.",
       },
-      {
-        title: 'AWS AI infrastructure',
-        description:
-          'Digging into how AWS handles AI infrastructure — particularly Bedrock and SageMaker — and understanding how the infrastructure can be used for training and fine-tuning AI models.',
-      },
     ],
     reading: [
+      {
+        title: 'Big Go codebases',
+        description:
+          'Reading through how Kubernetes and Meshery are put together: how commands are wired up with Cobra, how controllers reconcile state, and why so much of it looks the way it does.',
+      },
       {
         title: 'The internals of Promises',
         description:
           'Going down the rabbit hole of how JavaScript Promises came to be, their history, and what actually happens under the hood. Currently reading <a href="https://domenic.me/youre-missing-the-point-of-promises/" target="_blank" rel="noopener noreferrer" class="text-link">You\'re Missing the Point of Promises <span class="arrow">↗</span></a>, <a href="https://promisesaplus.com/" target="_blank" rel="noopener noreferrer" class="text-link">Promises/A+ <span class="arrow">↗</span></a>, and <a href="https://github.com/kriskowal/q" target="_blank" rel="noopener noreferrer" class="text-link">Q <span class="arrow">↗</span></a>, and trying to understand the problem Promises were originally trying to solve.',
       },
-      {
-        title: 'AWS and AI infrastructure',
-        description:
-          'Understanding how Bedrock and SageMaker work internally and how AWS provides infrastructure for training and fine-tuning AI models.',
-      },
     ],
     thinking: [
+      {
+        title: 'Making AI agents boring',
+        description:
+          "Most agent demos break the moment a tool call fails or runs twice. I keep thinking about how much of the fix is plain backend engineering: idempotency, queues, retries and good logs.",
+      },
       {
         title: 'The Root of All Evil',
         description:

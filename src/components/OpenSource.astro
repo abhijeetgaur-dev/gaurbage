@@ -1,0 +1,176 @@
+---
+// Pulls recent upstream PRs from GitHub at build time.
+// If GitHub can't be reached during a build, the fallback list below is used instead,
+// so a deploy never fails because of it.
+const USER = 'abhijeetgaur-dev';
+const SKIP_OWNERS = new Set([USER.toLowerCase(), 'krgyaan']); // own repos + work repo
+const MAX_ITEMS = 5;
+
+interface PR {
+  repo: string;
+  title: string;
+  url: string;
+  merged: boolean;
+}
+
+const fallback: PR[] = [
+  { repo: 'tabloy/keygate', title: 'fix: claim and queue dunning emails so replicas never send one twice', url: 'https://github.com/tabloy/keygate/pull/133', merged: true },
+  { repo: 'kubernetes/kubernetes', title: 'kubectl: close file in kuberc SavePreference', url: 'https://github.com/kubernetes/kubernetes/pull/143381', merged: true },
+  { repo: 'meshery/meshery', title: 'fix(mesheryctl): align design undeploy invalid-path error with apply and delete', url: 'https://github.com/meshery/meshery/pull/22495', merged: false },
+  { repo: 'livekit/agents', title: 'feat(cerebras): add qwen-3.8-27b to CerebrasChatModels', url: 'https://github.com/livekit/agents/pull/7680', merged: true },
+];
+
+async function loadPRs(): Promise<{ prs: PR[]; mergedCount: number; projectCount: number }> {
+  try {
+    const headers: Record<string, string> = { Accept: 'application/vnd.github+json', 'User-Agent': USER };
+    if (import.meta.env.GITHUB_TOKEN) headers.Authorization = `Bearer ${import.meta.env.GITHUB_TOKEN}`;
+    const res = await fetch(
+      `https://api.github.com/search/issues?q=author:${USER}+type:pr+sort:created-desc&per_page=100`,
+      { headers, signal: AbortSignal.timeout(10_000) },
+    );
+    if (!res.ok) throw new Error(`GitHub responded ${res.status}`);
+    const data = await res.json();
+    const all: PR[] = [];
+    for (const item of data.items ?? []) {
+      const repo = String(item.repository_url).split('/repos/')[1];
+      if (SKIP_OWNERS.has(repo.split('/')[0].toLowerCase())) continue;
+      const merged = Boolean(item.pull_request?.merged_at);
+      if (item.state === 'closed' && !merged) continue;
+      all.push({ repo, title: item.title.trim(), url: item.html_url, merged });
+    }
+    if (all.length === 0) throw new Error('no PRs found');
+    const merged = all.filter((p) => p.merged);
+    const seen = new Set<string>();
+    const latestPerRepo = all.filter((p) => !seen.has(p.repo) && seen.add(p.repo));
+    return {
+      prs: latestPerRepo.slice(0, MAX_ITEMS),
+      mergedCount: merged.length,
+      projectCount: new Set(merged.map((p) => p.repo)).size,
+    };
+  } catch (err) {
+    console.warn(`[OpenSource] using fallback list: ${(err as Error).message}`);
+    const merged = fallback.filter((p) => p.merged);
+    return { prs: fallback, mergedCount: merged.length, projectCount: new Set(merged.map((p) => p.repo)).size };
+  }
+}
+
+const { prs, mergedCount, projectCount } = await loadPRs();
+---
+
+<section class="oss-section">
+  <div class="section-header">
+    <h2 class="section-title">Open Source</h2>
+    <a
+      href={`https://github.com/search?q=author%3A${USER}+-user%3A${USER}+is%3Apr&type=pullrequests`}
+      target="_blank"
+      rel="noopener noreferrer"
+      class="section-link font-mono"
+    >
+      all PRs ↗
+    </a>
+  </div>
+
+  <p class="oss-summary text-muted">
+    {mergedCount} merged across {projectCount} projects so far. The latest from each:
+  </p>
+
+  <ul class="oss-list">
+    {
+      prs.map((pr) => (
+        <li class="oss-item">
+          <span class="oss-repo font-mono">{pr.repo}</span>
+          <a href={pr.url} target="_blank" rel="noopener noreferrer" class="oss-title">
+            {pr.title}
+          </a>
+          <span class:list={['oss-status', 'font-mono', { merged: pr.merged }]}>
+            {pr.merged ? 'merged' : 'in review'}
+          </span>
+        </li>
+      ))
+    }
+  </ul>
+</section>
+
+<style>
+  .oss-section {
+    max-width: 680px;
+    margin: var(--space-12) 0;
+  }
+
+  .section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: var(--space-3);
+  }
+
+  .section-title {
+    font-size: var(--text-lg);
+    font-weight: 600;
+    margin: 0;
+  }
+
+  .section-link {
+    font-size: var(--text-xs);
+    color: var(--text-muted);
+    text-decoration: none;
+    transition: color var(--transition-fast);
+  }
+
+  .section-link:hover {
+    color: var(--accent);
+    text-decoration: underline;
+  }
+
+  .oss-summary {
+    font-size: var(--text-sm);
+    margin: 0 0 var(--space-4);
+  }
+
+  .oss-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+
+  .oss-item {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-areas:
+      'repo status'
+      'title title';
+    gap: 2px var(--space-3);
+  }
+
+  .oss-repo {
+    grid-area: repo;
+    font-size: var(--text-xs);
+    color: var(--text-faint);
+  }
+
+  .oss-status {
+    grid-area: status;
+    font-size: var(--text-xs);
+    color: var(--text-muted);
+  }
+
+  .oss-status.merged {
+    color: var(--accent);
+  }
+
+  .oss-title {
+    grid-area: title;
+    font-size: var(--text-sm);
+    color: var(--text);
+    line-height: var(--leading-normal);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    text-decoration-color: var(--border);
+    transition: color var(--transition-fast), text-decoration-color var(--transition-fast);
+  }
+
+  .oss-title:hover {
+    color: var(--accent);
+    text-decoration-color: var(--accent);
+  }
+</style>

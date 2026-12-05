@@ -2,6 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import NowSnapshot from '../components/NowSnapshot.astro';
 import NoteCard from '../components/NoteCard.astro';
+import OpenSource from '../components/OpenSource.astro';
 // import ThingCard from '../components/ThingCard.astro';
 import { getCollection } from 'astro:content';
 import { siteConfig } from '../data/siteConfig';
@@ -38,15 +39,23 @@ const featuredThings = allThings
           </p>
 
           <p class="intro-text text-muted">
-            I'm a <strong>Software Development Engineer</strong> currently at <a href="https://4waytechnologies.com/" target="_blank" rel="noopener noreferrer" class="text-link"><strong>4way Technologies</strong><span class="arrow">↗</span></a>,
+            I'm a <strong>backend engineer</strong>, currently a Software Development Engineer at <a href="https://4waytechnologies.com/" target="_blank" rel="noopener noreferrer" class="text-link"><strong>4 Way Technologies</strong><span class="arrow">↗</span></a>,
             previously at <a href="https://volksenergie.in/" target="_blank" rel="noopener noreferrer" class="text-link"><strong>Volks Energie</strong><span class="arrow">↗</span></a>, and I interned at <a href="https://www.absite.in/" target="_blank" rel="noopener noreferrer" class="text-link"><strong>ABS Technologies</strong><span class="arrow">↗</span></a> before that.
           </p>
 
           <p class="intro-text text-muted">
-            I'm a <strong>backend-first engineer</strong>, with <strong>DevOps</strong> as my other core obsession. These days I'm deep in <strong>infra</strong> work —
-            building <strong>CI/CD pipelines</strong>, setting up <strong>monorepos</strong>, and optimizing whatever code crosses my path, whether that's
-            an unoptimized <code>useApi</code> hook in React or a tangled RBAC pipeline in Nest or Express. My team and I care
-            about <strong>writing better code</strong>, frontend or backend, doesn't matter.
+            Most of my time goes into the parts of a system that have to be right: <strong>APIs</strong>, <strong>queues</strong>,
+            <strong>databases</strong>, and the <strong>infra</strong> that keeps them running. I like systems that fail loudly,
+            retry safely, and never do the same thing twice. Lately I'm also building with <strong>AI</strong>: agents, RAG and my
+            own <strong>MCP</strong> server, which turns out to be mostly a backend problem anyway.
+          </p>
+
+          <p class="intro-text text-muted">
+            Outside work, I send small fixes to <strong>open source</strong> projects I use, like
+            <a href="https://github.com/kubernetes/kubernetes" target="_blank" rel="noopener noreferrer" class="text-link">Kubernetes<span class="arrow">↗</span></a>,
+            <a href="https://github.com/meshery/meshery" target="_blank" rel="noopener noreferrer" class="text-link">Meshery<span class="arrow">↗</span></a> and
+            <a href="https://github.com/livekit/agents" target="_blank" rel="noopener noreferrer" class="text-link">LiveKit<span class="arrow">↗</span></a>.
+            It's the best way I know to see how really good codebases are put together.
           </p>
 
           <p class="intro-text text-muted">
@@ -54,7 +63,7 @@ const featuredThings = allThings
           </p>
 
           <p class="intro-text text-muted">
-            This site is basically a window into what I'm up to. Feel free to <a href="/contact" class="text-link">connect</a> if you want to talk shop, collaborate, or just nerd out about infra.
+            This site is basically a window into what I'm up to. Feel free to <a href="/contact" class="text-link">connect</a> if you want to talk shop, collaborate, or just nerd out about backend, infra or AI.
           </p>
         </div>
       </div>
@@ -76,6 +85,9 @@ const featuredThings = allThings
 
   <!-- Now Widget -->
   <NowSnapshot />
+
+  <!-- Open source, pulled from GitHub at build time -->
+  <OpenSource />
 
   <!-- Recent Notes Section -->
   <section class="home-section">
@@ -127,7 +139,7 @@ const featuredThings = allThings
   <!-- Closing / Contact Hint -->
   <section class="connect-prompt">
     <p class="text-muted">
-      Want to talk shop, collaborate, or nerd out about infra?
+      Want to talk shop, collaborate, or nerd out about backend, infra or AI?
     </p>
     <a href="/contact" class="connect-btn font-mono">
       get in touch <span>→</span>
