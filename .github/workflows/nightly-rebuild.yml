@@ -21,8 +21,9 @@ jobs:
           HOOK: ${{ secrets.CLOUDFLARE_DEPLOY_HOOK }}
         run: |
           if [ -z "$HOOK" ]; then
-            echo "::warning::CLOUDFLARE_DEPLOY_HOOK secret is not set; nothing to trigger."
-            exit 0
+            echo "::error::CLOUDFLARE_DEPLOY_HOOK secret is not set; cannot trigger rebuild."
+            exit 1
           fi
           curl -fsS -X POST "$HOOK"
+          echo ""
           echo "Rebuild triggered."
