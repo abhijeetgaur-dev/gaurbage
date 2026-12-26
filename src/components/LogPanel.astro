@@ -1,6 +1,6 @@
 ---
 // The banner, but live: a structured log that prints line by line and ends "boring, as intended".
-// Pure CSS animation; with prefers-reduced-motion everything shows at once.
+// Pure CSS entrance by default; lightweight JS adds replay and a realistic retry simulation.
 interface Line {
   ts: string;
   event: string;
@@ -20,12 +20,36 @@ const lines: Line[] = [
 ];
 ---
 
-<figure class="log-panel" aria-label="A structured log of a webhook being received, retried, delivered once and reconciled with zero dropped or duplicated events.">
-  <div class="log-chrome" aria-hidden="true">
-    <span class="dot"></span><span class="dot"></span><span class="dot"></span>
-    <span class="log-title">tail -f prod.log</span>
+<figure
+  class="log-panel"
+  id="log-panel"
+  aria-label="A structured log of a webhook being received, retried, delivered once and reconciled with zero dropped or duplicated events."
+>
+  <div class="log-chrome">
+    <div class="log-chrome-left" aria-hidden="true">
+      <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+      <span class="log-title">tail -f prod.log</span>
+    </div>
+    <div class="log-controls">
+      <button
+        type="button"
+        class="log-btn"
+        id="log-retry-btn"
+        aria-label="Simulate a duplicate webhook and retry cycle in the log"
+      >
+        simulate retry
+      </button>
+      <button
+        type="button"
+        class="log-btn"
+        id="log-replay-btn"
+        aria-label="Replay the log sequence"
+      >
+        replay
+      </button>
+    </div>
   </div>
-  <ol class="log-lines" aria-hidden="true">
+  <ol class="log-lines" id="log-lines" aria-live="polite">
     {
       lines.map((l, i) => (
         <li class:list={['log-line', l.tone]} style={`--i:${i}`}>
@@ -35,7 +59,7 @@ const lines: Line[] = [
         </li>
       ))
     }
-    <li class="log-line cursor-line" style={`--i:${lines.length}`}><span class="cursor"></span></li>
+    <li class="log-line cursor-line" style={`--i:${lines.length}`} aria-hidden="true"><span class="cursor"></span></li>
   </ol>
 </figure>
 
@@ -48,14 +72,28 @@ const lines: Line[] = [
     overflow: hidden;
     box-shadow: 0 24px 60px -30px rgba(0, 0, 0, 0.55);
     font-family: var(--font-mono);
+    transition: border-color var(--transition-base);
+  }
+
+  .log-panel.is-simulating {
+    border-color: color-mix(in srgb, var(--status-wip) 65%, var(--terminal-border));
   }
 
   .log-chrome {
     display: flex;
     align-items: center;
-    gap: 6px;
-    padding: 10px 14px;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding: 9px 14px;
     border-bottom: 1px solid var(--terminal-border);
+    flex-wrap: wrap;
+  }
+
+  .log-chrome-left {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
   }
 
   .dot {
@@ -63,22 +101,55 @@ const lines: Line[] = [
     height: 9px;
     border-radius: 50%;
     background: #2c2f33;
+    flex-shrink: 0;
   }
 
   .log-title {
-    margin-left: 10px;
+    margin-left: 8px;
     font-size: 11px;
     color: var(--terminal-dim);
+    white-space: nowrap;
+  }
+
+  .log-controls {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .log-btn {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    line-height: 1;
+    padding: 5px 8px;
+    border-radius: var(--radius-sm);
+    border: 1px solid #26292d;
+    background: transparent;
+    color: var(--terminal-dim);
+    cursor: pointer;
+    transition: color var(--transition-fast), border-color var(--transition-fast), background-color var(--transition-fast);
+  }
+
+  .log-btn:hover:not(:disabled) {
+    color: var(--terminal-text);
+    border-color: #3a3f46;
+    background: rgba(255, 255, 255, 0.03);
+  }
+
+  .log-btn:disabled {
+    opacity: 0.45;
+    cursor: default;
   }
 
   .log-lines {
-    padding: 18px 20px 20px;
+    padding: 16px 20px 18px;
     font-size: clamp(11px, 1.45vw, 13px);
     line-height: 1.9;
     overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
   }
 
-  .log-line {
+  .log-panel :global(.log-line) {
     display: grid;
     grid-template-columns: 9.5em 11.5em auto;
     gap: 0 1.2em;
@@ -87,21 +158,50 @@ const lines: Line[] = [
     opacity: 0;
     animation: line-in 0.01s linear forwards;
     animation-delay: calc(0.35s + var(--i) * 0.42s);
+    border-radius: 3px;
+    padding: 0 6px;
+    margin: 0 -6px;
+    transition: background-color 140ms ease;
   }
 
-  .log-line.dim {
+  .log-panel :global(.log-line:not(.cursor-line)) {
+    cursor: pointer;
+  }
+
+  .log-panel :global(.log-line:not(.cursor-line):hover) {
+    background: rgba(255, 255, 255, 0.035);
+  }
+
+  .log-panel :global(.log-line.is-pinned) {
+    background: rgba(147, 201, 147, 0.09);
+  }
+
+  .log-panel :global(.log-line.instant) {
+    animation: none;
+    opacity: 1;
+  }
+
+  .log-panel :global(.log-line.dim) {
     color: var(--terminal-dim);
   }
 
-  .log-line.hi {
+  .log-panel :global(.log-line.hi) {
     color: var(--terminal-text);
   }
 
-  .fields.ok {
+  .log-panel :global(.log-line.warn) {
+    color: var(--status-wip);
+  }
+
+  .log-panel :global(.fields.ok) {
     color: var(--terminal-ok);
   }
 
-  .cursor {
+  .log-panel :global(.fields.warn) {
+    color: var(--status-wip);
+  }
+
+  .log-panel :global(.cursor) {
     display: inline-block;
     width: 0.6em;
     height: 1.1em;
@@ -123,24 +223,157 @@ const lines: Line[] = [
   }
 
   @media (max-width: 560px) {
-    .log-line {
-      grid-template-columns: 11.5em auto;
+    .log-lines {
+      padding: 14px 14px 16px;
+      font-size: 11.5px;
+    }
+
+    .log-panel :global(.log-line) {
+      grid-template-columns: 10.5em auto;
+      gap: 0 0.85em;
       justify-content: start;
     }
 
-    .log-line .ts {
+    .log-panel :global(.log-line .ts) {
       display: none;
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .log-line {
+    .log-panel :global(.log-line) {
       opacity: 1;
       animation: none;
     }
 
-    .cursor {
+    .log-panel :global(.cursor) {
       animation: none;
     }
   }
 </style>
+
+<script is:inline>
+  (() => {
+    const panel = document.getElementById('log-panel');
+    const list = document.getElementById('log-lines');
+    const replayBtn = document.getElementById('log-replay-btn');
+    const retryBtn = document.getElementById('log-retry-btn');
+    if (!panel || !list || !replayBtn || !retryBtn) return;
+
+    const baseLines = [
+      { ts: '12:04:51.203', event: 'webhook.received', fields: 'provider=4  attempt=1', tone: 'dim' },
+      { ts: '12:04:51.219', event: 'outbox.enqueued', fields: 'seq=88412  signed=true', tone: 'mid' },
+      { ts: '12:04:51.240', event: 'worker.retry', fields: 'backoff=2s  reason=timeout', tone: 'mid' },
+      { ts: '12:04:53.247', event: 'worker.delivered', fields: 'seq=88412', tone: 'dim' },
+      { ts: '12:05:00.000', event: 'reconcile.run', fields: 'window=24h', tone: 'mid' },
+      { ts: '12:05:03.418', event: 'reconcile.done', fields: '0 dropped · 0 duplicated · 0 surprises', tone: 'hi', ok: true },
+      { ts: '12:05:03.419', event: 'status', fields: 'boring, as intended', tone: 'dim' },
+    ];
+
+    let timers = [];
+    let busy = false;
+
+    const clearTimers = () => {
+      timers.forEach((id) => clearTimeout(id));
+      timers = [];
+    };
+
+    const formatNow = () => {
+      const d = new Date();
+      const pad = (n, len = 2) => String(n).padStart(len, '0');
+      return `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}.${pad(d.getMilliseconds(), 3)}`;
+    };
+
+    const createLineEl = (item) => {
+      const li = document.createElement('li');
+      li.className = `log-line instant${item.tone ? ' ' + item.tone : ''}`;
+      const tsSpan = document.createElement('span');
+      tsSpan.className = 'ts';
+      tsSpan.textContent = item.ts;
+      const evSpan = document.createElement('span');
+      evSpan.className = 'event';
+      evSpan.textContent = item.event;
+      const fSpan = document.createElement('span');
+      fSpan.className = `fields${item.ok ? ' ok' : ''}${item.warn ? ' warn' : ''}`;
+      fSpan.textContent = item.fields;
+      li.append(tsSpan, evSpan, fSpan);
+      return li;
+    };
+
+    const createCursorEl = () => {
+      const li = document.createElement('li');
+      li.className = 'log-line cursor-line instant';
+      li.setAttribute('aria-hidden', 'true');
+      const span = document.createElement('span');
+      span.className = 'cursor';
+      li.appendChild(span);
+      return li;
+    };
+
+    // Click to inspect/pin a row
+    list.addEventListener('click', (event) => {
+      const row = event.target.closest('.log-line:not(.cursor-line)');
+      if (!row) return;
+      const wasPinned = row.classList.contains('is-pinned');
+      list.querySelectorAll('.log-line.is-pinned').forEach((el) => el.classList.remove('is-pinned'));
+      if (!wasPinned) row.classList.add('is-pinned');
+    });
+
+    const playSequence = (seq, stepMs, onDone) => {
+      clearTimers();
+      busy = true;
+      replayBtn.disabled = true;
+      retryBtn.disabled = true;
+      list.innerHTML = '';
+
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const cursor = createCursorEl();
+      list.appendChild(cursor);
+
+      if (reduced) {
+        seq.forEach((item) => list.insertBefore(createLineEl(item), cursor));
+        busy = false;
+        replayBtn.disabled = false;
+        retryBtn.disabled = false;
+        if (onDone) onDone();
+        return;
+      }
+
+      seq.forEach((item, idx) => {
+        const id = setTimeout(() => {
+          list.insertBefore(createLineEl(item), cursor);
+          if (idx === seq.length - 1) {
+            busy = false;
+            replayBtn.disabled = false;
+            retryBtn.disabled = false;
+            if (onDone) onDone();
+          }
+        }, idx * stepMs + 80);
+        timers.push(id);
+      });
+    };
+
+    replayBtn.addEventListener('click', () => {
+      if (busy) return;
+      panel.classList.remove('is-simulating');
+      playSequence(baseLines, 260);
+    });
+
+    retryBtn.addEventListener('click', () => {
+      if (busy) return;
+      panel.classList.add('is-simulating');
+      const seqNum = 88413 + Math.floor(Math.random() * 80);
+      const retryLines = [
+        { ts: formatNow(), event: 'webhook.received', fields: `provider=4  seq=${seqNum}  attempt=2 (dup)`, tone: 'warn', warn: true },
+        { ts: formatNow(), event: 'idempotency.hit', fields: `seq=${seqNum}  ignored=duplicate`, tone: 'mid' },
+        { ts: formatNow(), event: 'worker.retry', fields: 'backoff=2s  reason=provider_timeout', tone: 'warn', warn: true },
+        { ts: formatNow(), event: 'outbox.delivered', fields: `seq=${seqNum}  dlq=0`, tone: 'dim' },
+        { ts: formatNow(), event: 'reconcile.run', fields: 'window=24h  drift=0', tone: 'mid' },
+        { ts: formatNow(), event: 'reconcile.done', fields: '0 dropped · 0 duplicated · 0 surprises', tone: 'hi', ok: true },
+        { ts: formatNow(), event: 'status', fields: 'boring, as intended', tone: 'dim' },
+      ];
+      playSequence(retryLines, 340, () => {
+        panel.classList.remove('is-simulating');
+      });
+    });
+  })();
+</script>

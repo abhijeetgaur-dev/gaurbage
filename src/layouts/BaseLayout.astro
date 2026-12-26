@@ -106,14 +106,17 @@ const resolvedSchemaType =
       (() => {
         try {
           const stored = localStorage.getItem('theme');
-          if (stored === 'dark' || stored === 'light') {
-            document.documentElement.setAttribute('data-theme', stored);
-            return;
+          const theme = stored === 'dark' || stored === 'light' ? stored : 'dark';
+          document.documentElement.setAttribute('data-theme', theme);
+          const themeMeta = document.querySelector('meta[name="theme-color"]');
+          if (themeMeta) {
+            themeMeta.setAttribute('content', theme === 'dark' ? '#111214' : '#f4f1ea');
           }
-          // dark-first: the site's look comes from the ops-log banners
-          document.documentElement.setAttribute('data-theme', 'dark');
         } catch (e) {
           document.documentElement.setAttribute('data-theme', 'dark');
+        }
+        if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          document.documentElement.classList.add('js-reveal');
         }
       })();
     </script>
@@ -130,9 +133,39 @@ const resolvedSchemaType =
 
     <Footer />
 
-    <!-- Code Block Copy Button Script -->
+    <!-- Scroll Reveal & Code Block Copy Button Script -->
     <script is:inline>
       document.addEventListener('DOMContentLoaded', () => {
+        // Progressive scroll reveals with safety fallback
+        const revealEls = Array.from(document.querySelectorAll('[data-reveal]'));
+        if (revealEls.length > 0) {
+          const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          if (reducedMotion || !('IntersectionObserver' in window)) {
+            revealEls.forEach((el) => el.classList.add('is-visible'));
+          } else {
+            const observer = new IntersectionObserver(
+              (entries) => {
+                entries.forEach((entry) => {
+                  if (entry.isIntersecting) {
+                    entry.target.classList.add('is-visible');
+                    observer.unobserve(entry.target);
+                  }
+                });
+              },
+              { rootMargin: '0px 0px -4% 0px', threshold: 0 }
+            );
+
+            revealEls.forEach((el) => {
+              const rect = el.getBoundingClientRect();
+              if (rect.top < window.innerHeight * 0.96) {
+                el.classList.add('is-visible');
+              } else {
+                observer.observe(el);
+              }
+            });
+          }
+        }
+
         const codeBlocks = document.querySelectorAll('pre.astro-code');
         codeBlocks.forEach((block) => {
           const wrapper = document.createElement('div');

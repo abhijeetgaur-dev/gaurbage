@@ -2,15 +2,25 @@
 import { siteConfig } from '../data/siteConfig';
 
 const { experience } = siteConfig;
+
+const getStartYear = (period: string) => period.match(/\d{4}/)?.[0] ?? '';
 ---
 
 <ol class="timeline">
   {
-    experience.map((role) => (
-      <li class:list={['role', { current: role.current }]}>
+    experience.map((role, idx) => (
+      <li
+        class:list={['role', { current: role.current }]}
+        data-role-index={idx}
+        data-reveal
+        style={`--reveal-delay: ${idx * 70}ms`}
+      >
         <div class="role-meta font-mono">
-          <span class="role-period">{role.period}</span>
-          {role.current && <span class="role-badge">current</span>}
+          <div class="role-meta-sticky">
+            <span class="role-year" aria-hidden="true">{getStartYear(role.period)}</span>
+            <span class="role-period">{role.period}</span>
+            {role.current && <span class="role-badge">current</span>}
+          </div>
         </div>
 
         <div class="role-body">
@@ -56,23 +66,64 @@ const { experience } = siteConfig;
     display: grid;
     grid-template-columns: 9.5rem minmax(0, 1fr);
     gap: var(--space-6);
-    padding: var(--space-6) 0;
+    padding: var(--space-6) var(--space-4);
+    margin-inline: calc(var(--space-4) * -1);
     border-top: 1px solid var(--border-subtle);
+    border-left: 2px solid transparent;
+    border-radius: var(--radius-md);
+    transition: background-color 240ms ease, border-left-color 240ms ease, opacity 240ms ease;
+    scroll-margin-top: 96px;
   }
 
   .role:first-child {
     border-top: 0;
-    padding-top: 0;
+    padding-top: var(--space-2);
+  }
+
+  .role.is-highlighted,
+  .role.is-matched {
+    border-left-color: var(--accent);
+    background: color-mix(in srgb, var(--bg-surface) 85%, transparent);
+  }
+
+  .role.is-dimmed {
+    opacity: 0.42;
   }
 
   .role-meta {
+    font-size: var(--text-xs);
+    color: var(--text-faint);
+  }
+
+  .role-meta-sticky {
+    position: sticky;
+    top: 5.5rem;
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: 6px;
-    font-size: var(--text-xs);
+    gap: 5px;
+  }
+
+  .role-year {
+    font-size: clamp(2rem, 3.6vw, 2.65rem);
+    font-weight: 600;
+    line-height: 0.95;
+    letter-spacing: -0.04em;
+    color: var(--border);
+    margin-bottom: 4px;
+    transition: color 240ms ease;
+    user-select: none;
+  }
+
+  .role:hover .role-year,
+  .role.is-highlighted .role-year,
+  .role.is-matched .role-year {
     color: var(--text-faint);
-    padding-top: 3px;
+  }
+
+  .role.current:hover .role-year,
+  .role.is-highlighted .role-year {
+    color: var(--accent);
   }
 
   .role.current .role-period {
@@ -110,6 +161,7 @@ const { experience } = siteConfig;
   .role-company {
     color: var(--text);
     text-decoration: none;
+    transition: color var(--transition-fast);
   }
 
   a.role-company:hover {
@@ -117,10 +169,17 @@ const { experience } = siteConfig;
   }
 
   .role-company .arrow {
+    display: inline-block;
     font-family: var(--font-mono);
     font-size: 0.8em;
     color: var(--text-faint);
     margin-left: 2px;
+    transition: transform var(--transition-fast), color var(--transition-fast);
+  }
+
+  a.role-company:hover .arrow {
+    color: var(--accent);
+    transform: translate(1px, -1px);
   }
 
   .role-summary {
@@ -159,15 +218,32 @@ const { experience } = siteConfig;
     gap: 6px;
   }
 
-  @media (max-width: 640px) {
+  @media (max-width: 680px) {
     .role {
       grid-template-columns: 1fr;
-      gap: var(--space-2);
+      gap: var(--space-3);
+      padding: var(--space-5) var(--space-3);
+      margin-inline: calc(var(--space-3) * -1);
     }
 
-    .role-meta {
+    .role-meta-sticky {
+      position: static;
       flex-direction: row;
-      gap: var(--space-3);
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: var(--space-2) var(--space-3);
+    }
+
+    .role-year {
+      display: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .role,
+    .role-year,
+    .role-company .arrow {
+      transition: none;
     }
   }
 </style>

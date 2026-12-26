@@ -86,13 +86,16 @@ const { prs, mergedCount, projectCount } = await loadPRs();
     {
       prs.map((pr) => (
         <li class="oss-item">
-          <span class="oss-repo font-mono">{pr.repo}</span>
-          <a href={pr.url} target="_blank" rel="noopener noreferrer" class="oss-title">
-            {pr.title}
+          <a href={pr.url} target="_blank" rel="noopener noreferrer" class="oss-row-link">
+            <span class="oss-repo font-mono">{pr.repo}</span>
+            <span class:list={['oss-status', 'font-mono', { merged: pr.merged }]}>
+              {pr.merged ? 'merged' : 'in review'}
+            </span>
+            <span class="oss-title">
+              {pr.title}
+              <span class="oss-arrow font-mono" aria-hidden="true">↗</span>
+            </span>
           </a>
-          <span class:list={['oss-status', 'font-mono', { merged: pr.merged }]}>
-            {pr.merged ? 'merged' : 'in review'}
-          </span>
         </li>
       ))
     }
@@ -115,13 +118,6 @@ const { prs, mergedCount, projectCount } = await loadPRs();
   }
 
   .oss-item {
-    display: grid;
-    grid-template-columns: 1fr auto;
-    grid-template-areas:
-      'repo status'
-      'title title';
-    gap: 2px var(--space-3);
-    padding: var(--space-3) var(--space-4);
     border-top: 1px solid var(--border-subtle);
   }
 
@@ -129,16 +125,39 @@ const { prs, mergedCount, projectCount } = await loadPRs();
     border-top: 0;
   }
 
+  .oss-row-link {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'repo status'
+      'title title';
+    gap: 3px var(--space-3);
+    padding: var(--space-3) var(--space-4);
+    text-decoration: none;
+    transition: background-color 160ms ease;
+  }
+
+  .oss-row-link:hover {
+    background: var(--bg-subtle);
+  }
+
   .oss-repo {
     grid-area: repo;
     font-size: var(--text-xs);
     color: var(--text-faint);
+    overflow-wrap: anywhere;
+    transition: color var(--transition-fast);
+  }
+
+  .oss-row-link:hover .oss-repo {
+    color: var(--text-muted);
   }
 
   .oss-status {
     grid-area: status;
     font-size: var(--text-xs);
     color: var(--status-wip);
+    white-space: nowrap;
   }
 
   .oss-status.merged {
@@ -150,13 +169,36 @@ const { prs, mergedCount, projectCount } = await loadPRs();
     font-size: var(--text-sm);
     color: var(--text);
     line-height: var(--leading-normal);
-    text-decoration: none;
-    transition: color var(--transition-fast);
+    overflow-wrap: break-word;
+    transition: color var(--transition-fast), transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 
-  .oss-title:hover {
+  .oss-arrow {
+    display: inline-block;
+    margin-left: 5px;
+    font-size: 0.8em;
+    color: var(--text-faint);
+    opacity: 0;
+    transform: translate(-3px, 2px);
+    transition: opacity 160ms ease, transform 180ms cubic-bezier(0.22, 1, 0.36, 1), color var(--transition-fast);
+  }
+
+  .oss-row-link:hover .oss-title {
     color: var(--accent);
-    text-decoration: underline;
-    text-underline-offset: 3px;
+    transform: translateX(3px);
+  }
+
+  .oss-row-link:hover .oss-arrow {
+    opacity: 1;
+    color: var(--accent);
+    transform: translate(0, 0);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .oss-title,
+    .oss-arrow {
+      transition: none;
+      transform: none !important;
+    }
   }
 </style>
