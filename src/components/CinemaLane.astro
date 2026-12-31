@@ -1,86 +1,14 @@
 ---
-// Subtle non-sticky cinema Easter egg lane above the hero.
-// Picks ONE favorite film randomly on each page load (avoiding back-to-back repeats),
-// with a bespoke motion physics engine per film and a link to Abhijeet's IMDb list.
-const IMDB_LIST_URL = 'https://www.imdb.com/list/ls545868190/';
+import { cinemaFilms, IMDB_LIST_URL, scopeFilmSvg } from '../data/cinemaFilms';
 
-interface FilmEasterEgg {
-  id: 'drive-my-car' | 'taxi-driver' | 'space-odyssey' | 'interstellar' | 'chungking-express';
-  title: string;
-  year: string;
-  director: string;
-  note: string;
-  resumeLabel: string;
-  ariaLabel: string;
-  accentDark: string;
-  accentLight: string;
-}
-
-const films: FilmEasterEgg[] = [
-  {
-    id: 'drive-my-car',
-    title: 'Drive My Car',
-    year: '2021',
-    director: 'Ryusuke Hamaguchi',
-    note: "That little red Saab 900 Turbo is a nod to one of my favorite films. Quiet, unhurried, and worth every minute if you haven't seen it.",
-    resumeLabel: 'resume drive',
-    ariaLabel: 'Red Saab 900 Turbo from Drive My Car. Click to open film note.',
-    accentDark: '#d14d41',
-    accentLight: '#bc3d32',
-  },
-  {
-    id: 'taxi-driver',
-    title: 'Taxi Driver',
-    year: '1976',
-    director: 'Martin Scorsese',
-    note: "A late-night New York Checker cab cruising the margin. One of the sharpest character studies ever put on film; definitely watch it.",
-    resumeLabel: 'keep cruising',
-    ariaLabel: 'Yellow Checker Cab from Taxi Driver. Click to open film note.',
-    accentDark: '#e3b35c',
-    accentLight: '#b37a14',
-  },
-  {
-    id: 'space-odyssey',
-    title: '2001: A Space Odyssey',
-    year: '1968',
-    director: 'Stanley Kubrick',
-    note: "Discovery One drifting silently past (with HAL keeping watch). Still my #1 favorite film; nothing else feels quite like it.",
-    resumeLabel: 'resume drift',
-    ariaLabel: 'Discovery One spacecraft from 2001: A Space Odyssey. Click to open film note.',
-    accentDark: '#d94b41',
-    accentLight: '#b8372e',
-  },
-  {
-    id: 'interstellar',
-    title: 'Interstellar',
-    year: '2014',
-    director: 'Christopher Nolan',
-    note: "That's TARS strutting and rolling across the top (humor setting: 75%). Big-hearted sci-fi that still hits just as hard on a rewatch.",
-    resumeLabel: 'keep walking',
-    ariaLabel: 'TARS robot from Interstellar. Click to open film note.',
-    accentDark: '#cfa766',
-    accentLight: '#9e7532',
-  },
-  {
-    id: 'chungking-express',
-    title: 'Chungking Express',
-    year: '1994',
-    director: 'Wong Kar-wai',
-    note: "Faye's little toy airliner swooping across the screen. Pure late-night Hong Kong warmth and energy; a genuine gem if you haven't seen it.",
-    resumeLabel: 'keep flying',
-    ariaLabel: 'Toy airliner from Chungking Express. Click to open film note.',
-    accentDark: '#d99846',
-    accentLight: '#a96b1c',
-  },
-];
-
-const initialFilm = films[0];
+const initialFilm = cinemaFilms[0];
+const clientFilms = cinemaFilms.map(({ svg: _svg, ...meta }) => meta);
 ---
 
 <div
   class="cinema-lane-wrap"
   id="cinema-lane-wrap"
-  data-films={JSON.stringify(films)}
+  data-films={JSON.stringify(clientFilms)}
 >
   <div class="cinema-lane" id="cinema-lane">
     <button
@@ -93,175 +21,11 @@ const initialFilm = films[0];
       aria-label={initialFilm.ariaLabel}
       title="?"
     >
-      <!-- 1. Drive My Car: 1987 Red Saab 900 Turbo -->
-      <svg
-        class="film-svg"
-        data-sprite="drive-my-car"
-        viewBox="0 0 92 24"
-        width="74"
-        height="19"
-        fill="none"
-        xmlns="http://www.w3.org/2000/svg"
-        aria-hidden="true"
-      >
-        <defs>
-          <linearGradient id="saab-beam" x1="60" y1="14" x2="92" y2="15" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stop-color="#f2e4c4" stop-opacity="0.34" />
-            <stop offset="100%" stop-color="#f2e4c4" stop-opacity="0" />
-          </linearGradient>
-        </defs>
-        <polygon class="car-beam" points="60,12.5 91,9.5 91,19.5 60,16.5" fill="url(#saab-beam)" />
-        <ellipse cx="31" cy="20.5" rx="28" ry="1.8" fill="currentColor" opacity="0.2" />
-        <path
-          class="saab-body"
-          d="M5 17.5 L3.8 14.4 L4.5 11.4 L10.2 10.6 L19.2 5.4 C21.2 4.3 23.6 4.0 26.2 4.0 L35.8 4.0 C38.2 4.0 39.8 4.8 41.6 6.8 L46.2 10.4 L57.8 11.3 C59.4 11.5 60.4 12.6 60.4 14.1 L60.1 17.5 Z"
-        />
-        <path d="M5.4 11.1 L10.4 10.5 L10.4 11.7 L4.9 12.0 Z" fill="#1b1e22" />
-        <path
-          class="car-glass"
-          d="M14.2 10.2 L21.0 6.1 C22.1 5.5 23.6 5.3 25.4 5.3 L35.3 5.3 C37.2 5.3 38.4 5.9 39.8 7.4 L43.4 10.2 Z"
-        />
-        <line x1="27.2" y1="5.2" x2="26.4" y2="10.3" stroke="currentColor" stroke-width="1.2" class="saab-pillar" />
-        <line x1="19.8" y1="6.4" x2="18.2" y2="10.3" stroke="currentColor" stroke-width="1.1" class="saab-pillar" />
-        <rect x="3.8" y="15.9" width="56.6" height="1.7" rx="0.7" fill="#1b1e22" />
-        <rect x="58.6" y="12.3" width="2.0" height="2.6" rx="0.5" fill="#f3e6c8" />
-        <rect class="car-taillight" x="3.7" y="12.2" width="2.1" height="2.6" rx="0.5" fill="#f07167" />
-        <circle cx="15.5" cy="17.8" r="4.1" fill="#121417" />
-        <circle cx="15.5" cy="17.8" r="2.1" fill="#5e6268" />
-        <circle cx="15.5" cy="17.8" r="0.8" fill="#1b1e22" />
-        <circle cx="48.5" cy="17.8" r="4.1" fill="#121417" />
-        <circle cx="48.5" cy="17.8" r="2.1" fill="#5e6268" />
-        <circle cx="48.5" cy="17.8" r="0.8" fill="#1b1e22" />
-      </svg>
-
-      <!-- 2. Taxi Driver: 1970s NYC Yellow Checker Cab -->
-      <svg
-        class="film-svg"
-        data-sprite="taxi-driver"
-        viewBox="0 0 92 26"
-        width="74"
-        height="21"
-        fill="none"
-        xmlns="http://www.w3.org/2000/svg"
-        aria-hidden="true"
-      >
-        <defs>
-          <linearGradient id="cab-beam" x1="61" y1="16" x2="92" y2="17" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stop-color="#f6e6b8" stop-opacity="0.36" />
-            <stop offset="100%" stop-color="#f6e6b8" stop-opacity="0" />
-          </linearGradient>
-        </defs>
-        <polygon class="car-beam" points="61,14.2 91,11.2 91,21.2 61,18.2" fill="url(#cab-beam)" />
-        <ellipse cx="32" cy="22.4" rx="28" ry="1.8" fill="currentColor" opacity="0.2" />
-        <rect x="27" y="3.0" width="9.5" height="3.2" rx="1" fill="#f7e4a3" stroke="#1b1e22" stroke-width="0.9" />
-        <path
-          class="cab-body"
-          d="M4.2 19.3 L4.0 13.4 C4.0 12.6 4.7 12.1 5.6 12.1 L15.4 11.9 L20.2 6.2 C21.0 5.4 22.0 5.2 23.4 5.2 L40.2 5.2 C41.6 5.2 42.6 5.6 43.4 6.5 L47.6 11.9 L59.4 12.4 C60.5 12.5 61.2 13.3 61.2 14.4 L61.0 19.3 Z"
-        />
-        <path class="car-glass" d="M18.2 11.7 L21.7 6.8 L41.5 6.8 L44.9 11.7 Z" />
-        <line x1="31.2" y1="6.6" x2="31.2" y2="11.8" stroke="currentColor" stroke-width="1.3" class="cab-pillar" />
-        <rect x="14" y="13.8" width="3.2" height="1.6" fill="#181a1d" />
-        <rect x="17.2" y="13.8" width="3.2" height="1.6" fill="#ecebe6" />
-        <rect x="20.4" y="13.8" width="3.2" height="1.6" fill="#181a1d" />
-        <rect x="23.6" y="13.8" width="3.2" height="1.6" fill="#ecebe6" />
-        <rect x="26.8" y="13.8" width="3.2" height="1.6" fill="#181a1d" />
-        <rect x="30.0" y="13.8" width="3.2" height="1.6" fill="#ecebe6" />
-        <rect x="33.2" y="13.8" width="3.2" height="1.6" fill="#181a1d" />
-        <rect x="36.4" y="13.8" width="3.2" height="1.6" fill="#ecebe6" />
-        <rect x="39.6" y="13.8" width="3.2" height="1.6" fill="#181a1d" />
-        <rect x="42.8" y="13.8" width="3.2" height="1.6" fill="#ecebe6" />
-        <rect x="2.8" y="17.3" width="4.4" height="2.2" rx="0.8" fill="#8b9096" />
-        <rect x="57.6" y="17.3" width="4.6" height="2.2" rx="0.8" fill="#8b9096" />
-        <rect x="59.4" y="13.7" width="2.0" height="2.6" rx="0.5" fill="#fff2cc" />
-        <rect class="car-taillight" x="3.9" y="13.6" width="2.0" height="2.7" rx="0.5" fill="#f07167" />
-        <circle cx="15.8" cy="19.6" r="4.1" fill="#121417" />
-        <circle cx="15.8" cy="19.6" r="2.1" fill="#9ea3a8" />
-        <circle cx="49.2" cy="19.6" r="4.1" fill="#121417" />
-        <circle cx="49.2" cy="19.6" r="2.1" fill="#9ea3a8" />
-      </svg>
-
-      <!-- 3. 2001: A Space Odyssey: Discovery One -->
-      <svg
-        class="film-svg"
-        data-sprite="space-odyssey"
-        viewBox="0 0 98 24"
-        width="82"
-        height="20"
-        fill="none"
-        xmlns="http://www.w3.org/2000/svg"
-        aria-hidden="true"
-      >
-        <polygon class="discovery-hull" points="4,8.5 14,9.8 14,14.2 4,15.5" />
-        <rect class="discovery-hull" x="14" y="9.2" width="11" height="5.6" rx="1" />
-        <line x1="25" y1="12" x2="76" y2="12" stroke-width="2.1" class="discovery-spine" />
-        <rect class="discovery-hull" x="31" y="10.2" width="4.5" height="3.6" rx="0.5" />
-        <rect class="discovery-hull" x="40" y="10.2" width="4.5" height="3.6" rx="0.5" />
-        <rect class="discovery-hull" x="49" y="10.2" width="4.5" height="3.6" rx="0.5" />
-        <rect class="discovery-hull" x="58" y="10.2" width="4.5" height="3.6" rx="0.5" />
-        <line x1="51" y1="10.2" x2="51" y2="5.4" stroke-width="1.2" class="discovery-spine" />
-        <path d="M47.8 5.2 Q51 2.6 54.2 5.2" stroke-width="1.4" fill="none" class="discovery-spine" />
-        <circle cx="83.5" cy="12" r="8.2" class="discovery-hull" />
-        <path d="M77.4 8.8 C80.5 6.8 86.2 6.8 89.2 8.8" stroke="#16181c" stroke-width="1.1" opacity="0.55" fill="none" />
-        <rect x="85.8" y="10.4" width="4.6" height="3.2" rx="1.2" fill="#141619" />
-        <circle class="hal-eye" cx="88.1" cy="12" r="1.15" fill="#e5483e" />
-      </svg>
-
-      <!-- 4. Interstellar: TARS articulated 4-slab monolith -->
-      <svg
-        class="film-svg tars-svg"
-        data-sprite="interstellar"
-        viewBox="0 0 36 28"
-        width="30"
-        height="24"
-        fill="none"
-        xmlns="http://www.w3.org/2000/svg"
-        aria-hidden="true"
-      >
-        <g class="tars-leg-a">
-          <rect x="6" y="4" width="5.2" height="20.5" rx="1.1" class="tars-slab-dim" />
-          <line x1="6.4" y1="13" x2="10.8" y2="13" stroke="#181a1d" stroke-width="0.9" />
-        </g>
-        <rect x="12.2" y="3.2" width="5.4" height="20.6" rx="1.1" class="tars-slab" />
-        <rect x="18.6" y="3.2" width="5.4" height="20.6" rx="1.1" class="tars-slab" />
-        <rect x="13.4" y="6.8" width="9.4" height="2.4" rx="0.6" fill="#16181b" />
-        <rect x="14.4" y="7.5" width="4.6" height="1.0" rx="0.4" fill="#93c993" />
-        <g class="tars-leg-b">
-          <rect x="25" y="4" width="5.2" height="20.5" rx="1.1" class="tars-slab-hi" />
-          <line x1="25.4" y1="13" x2="29.8" y2="13" stroke="#181a1d" stroke-width="0.9" />
-        </g>
-      </svg>
-
-      <!-- 5. Chungking Express: Faye's retro toy airliner -->
-      <svg
-        class="film-svg"
-        data-sprite="chungking-express"
-        viewBox="0 0 76 26"
-        width="64"
-        height="22"
-        fill="none"
-        xmlns="http://www.w3.org/2000/svg"
-        aria-hidden="true"
-      >
-        <path class="plane-accent" d="M8.5 13.5 L4.0 4.5 L11.5 4.5 L18.5 12.2 Z" />
-        <path
-          class="plane-body"
-          d="M7.5 14.5 C7.5 12.2 10.5 11.4 15.5 11.4 L55.5 11.4 C62.5 11.4 68.5 13.2 70.5 15.2 C68.2 17.1 62.5 17.9 55.5 17.9 L15.5 17.9 C10.5 17.9 7.5 16.8 7.5 14.5 Z"
-        />
-        <path class="plane-wing" d="M30 15.4 L43.5 15.4 L33.5 22.8 L24.5 22.8 Z" />
-        <line x1="15" y1="14.7" x2="57" y2="14.7" stroke-width="1.4" class="plane-stripe" />
-        <path d="M58.5 12.6 L64.5 13.6 L63.5 14.9 L58.5 14.4 Z" fill="#181b1f" />
-        <circle cx="24" cy="13.3" r="0.8" fill="#181b1f" />
-        <circle cx="28" cy="13.3" r="0.8" fill="#181b1f" />
-        <circle cx="32" cy="13.3" r="0.8" fill="#181b1f" />
-        <circle cx="36" cy="13.3" r="0.8" fill="#181b1f" />
-        <circle cx="40" cy="13.3" r="0.8" fill="#181b1f" />
-        <circle cx="44" cy="13.3" r="0.8" fill="#181b1f" />
-        <circle cx="48" cy="13.3" r="0.8" fill="#181b1f" />
-      </svg>
+      {cinemaFilms.map((film) => <Fragment set:html={scopeFilmSvg(film.svg, 'lane')} />)}
     </button>
   </div>
 
-  <!-- Quiet editorial film card (opens inside main column on click/tap) -->
+  <!-- Quiet editorial film card positioned beneath wherever the sprite was clicked -->
   <div class="cinema-popover-anchor">
     <aside
       id="cinema-popover"
@@ -311,7 +75,6 @@ const initialFilm = films[0];
     margin-bottom: var(--space-1);
   }
 
-  /* Roomier 68px open lane so climbs, swoops, lane changes, and rolls are clearly visible */
   .cinema-lane {
     position: relative;
     width: 100vw;
@@ -356,155 +119,19 @@ const initialFilm = films[0];
     border-radius: var(--radius-sm);
   }
 
-  .film-svg {
+  .cinema-actor :global(.film-svg) {
     display: none;
-    overflow: visible;
     transition: filter 180ms ease;
   }
 
-  .film-svg.is-active {
+  .cinema-actor :global(.film-svg.is-active) {
     display: block;
   }
 
-  .cinema-actor:hover .film-svg {
+  .cinema-actor:hover :global(.film-svg) {
     filter: brightness(1.08);
   }
 
-  /* 1. Drive My Car: Saab 900 Turbo */
-  .saab-body {
-    fill: #d14d41;
-  }
-  .saab-pillar {
-    color: #d14d41;
-  }
-  :global(html[data-theme="light"]) .saab-body {
-    fill: #bc3d32;
-  }
-  :global(html[data-theme="light"]) .saab-pillar {
-    color: #bc3d32;
-  }
-
-  /* 2. Taxi Driver: Yellow Checker Cab */
-  .cab-body {
-    fill: #e3b35c;
-  }
-  .cab-pillar {
-    color: #e3b35c;
-  }
-  :global(html[data-theme="light"]) .cab-body {
-    fill: #cf9627;
-  }
-  :global(html[data-theme="light"]) .cab-pillar {
-    color: #cf9627;
-  }
-
-  /* Shared car lights & glass */
-  .car-glass {
-    fill: #1b1e23;
-  }
-  .car-beam {
-    opacity: 0.72;
-    transition: opacity 220ms ease;
-  }
-  :global(html[data-theme="light"]) .car-beam {
-    opacity: 0.14;
-  }
-  .car-taillight {
-    opacity: 0.6;
-    transition: opacity 160ms ease, filter 160ms ease;
-  }
-  .cinema-actor.is-paused .car-taillight,
-  .cinema-actor.is-braking .car-taillight {
-    opacity: 1;
-    filter: drop-shadow(0 0 4px rgba(240, 113, 103, 0.92));
-  }
-
-  /* 3. 2001: A Space Odyssey: Discovery One */
-  .discovery-hull {
-    fill: #e5e0d4;
-  }
-  .discovery-spine {
-    stroke: #c6c1b6;
-  }
-  :global(html[data-theme="light"]) .discovery-hull {
-    fill: #4c4f4a;
-  }
-  :global(html[data-theme="light"]) .discovery-spine {
-    stroke: #686b65;
-  }
-  .hal-eye {
-    animation: hal-pulse 2.8s ease-in-out infinite;
-  }
-  @keyframes hal-pulse {
-    0%, 100% { opacity: 0.75; }
-    50% { opacity: 1; }
-  }
-
-  /* 4. Interstellar: TARS */
-  .tars-slab {
-    fill: #cfa766;
-  }
-  .tars-slab-hi {
-    fill: #dfc088;
-  }
-  .tars-slab-dim {
-    fill: #ab864c;
-  }
-  :global(html[data-theme="light"]) .tars-slab {
-    fill: #b4863c;
-  }
-  :global(html[data-theme="light"]) .tars-slab-hi {
-    fill: #c79a50;
-  }
-  :global(html[data-theme="light"]) .tars-slab-dim {
-    fill: #8d6628;
-  }
-  .tars-leg-a {
-    transform-origin: 8.6px 8px;
-    animation: tars-step-a 0.75s ease-in-out infinite alternate;
-  }
-  .tars-leg-b {
-    transform-origin: 27.6px 8px;
-    animation: tars-step-b 0.75s ease-in-out infinite alternate;
-  }
-  .cinema-actor.is-paused .tars-leg-a,
-  .cinema-actor.is-paused .tars-leg-b,
-  .cinema-actor.is-rolling .tars-leg-a,
-  .cinema-actor.is-rolling .tars-leg-b {
-    animation-play-state: paused;
-  }
-  @keyframes tars-step-a {
-    from { transform: rotate(-14deg); }
-    to { transform: rotate(14deg); }
-  }
-  @keyframes tars-step-b {
-    from { transform: rotate(14deg); }
-    to { transform: rotate(-14deg); }
-  }
-
-  /* 5. Chungking Express: Faye's Toy Airliner */
-  .plane-body {
-    fill: #e8e3d6;
-  }
-  .plane-wing,
-  .plane-accent {
-    fill: #d99846;
-  }
-  .plane-stripe {
-    stroke: #d99846;
-  }
-  :global(html[data-theme="light"]) .plane-body {
-    fill: #4f524c;
-  }
-  :global(html[data-theme="light"]) .plane-wing,
-  :global(html[data-theme="light"]) .plane-accent {
-    fill: #bf7a22;
-  }
-  :global(html[data-theme="light"]) .plane-stripe {
-    stroke: #bf7a22;
-  }
-
-  /* Anchored right below the lane; JS positions the popover under the clicked icon, clamped to viewport */
   .cinema-popover-anchor {
     position: relative;
   }
@@ -646,7 +273,7 @@ const initialFilm = films[0];
       height: 56px;
     }
 
-    .film-svg {
+    .cinema-actor :global(.film-svg) {
       transform: scale(0.84);
       transform-origin: center center;
     }
@@ -666,10 +293,7 @@ const initialFilm = films[0];
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .cinema-popover,
-    .hal-eye,
-    .tars-leg-a,
-    .tars-leg-b {
+    .cinema-popover {
       animation: none;
     }
   }
@@ -715,8 +339,8 @@ const initialFilm = films[0];
 
     const activeFilm = films[chosenIdx];
     const filmId = activeFilm.id;
+    window.__gaurbageActiveLaneFilm = filmId;
 
-    // Activate ONLY this film's SVG and popover metadata
     actor.setAttribute('data-active-film', filmId);
     actor.setAttribute('aria-label', activeFilm.ariaLabel);
     actor.querySelectorAll('.film-svg').forEach((svg) => {
@@ -742,40 +366,54 @@ const initialFilm = films[0];
     };
     measureActor();
 
-    // Per-film independent motion state
+    // Shared kinematics state
     let x = reducedMotion ? Math.max(40, laneW * 0.62) : Math.max(-actorW, laneW * 0.14);
     let y = laneH * 0.5;
     let angleDeg = 0;
-    let velocity = 48;
+    let velocity = 50;
     let elapsed = 0;
     let paused = false;
     let inView = true;
     let rafId = 0;
     let lastTime = performance.now();
 
-    // Film-specific dynamic variables
-    // 1. Drive My Car: randomized coastal hill phases
+    // Per-film state variables
     let hillPhases = [Math.random() * 6.28, Math.random() * 6.28, Math.random() * 6.28];
-
-    // 2. Taxi Driver: late-night Manhattan lane changes + occasional fare-hunt brake stops
     let cabLaneY = laneH * 0.56;
     let cabTargetY = cabLaneY;
-    let cabMode = 'cruise'; // 'cruise' | 'brake' | 'shift'
-    let cabTimer = 2.6 + Math.random() * 2.4;
-
-    // 3. 2001 Discovery One: slow zero-G diagonal drift direction
+    let cabMode = 'cruise';
+    let cabTimer = 2.4 + Math.random() * 2.4;
     let driftDir = Math.random() > 0.5 ? 1 : -1;
     let driftPhase = Math.random() * 6.28;
-
-    // 4. Interstellar TARS: rhythmic step-strut + unpredictable 360 wheel-roll bursts
-    let tarsRollTimer = 3.2 + Math.random() * 2.8;
+    let tarsRollTimer = 3.0 + Math.random() * 2.8;
     let tarsRolling = false;
     let tarsRollT = 0;
-    const TARS_ROLL_DUR = 1.35;
-
-    // 5. Chungking Express: soaring paper-plane swoops (climb -> stall -> fast dive)
     let planePhase = Math.random() * 6.28;
     let planeFreq = 0.0115 + Math.random() * 0.004;
+
+    // New 10 films' bespoke state
+    let f1Phase = Math.random() * 6.28;
+    let spinnerMode = 'hover'; // 'hover' | 'zip'
+    let spinnerTimer = 1.6 + Math.random() * 1.4;
+    let spinnerY = laneH * 0.34;
+    let spinnerTargetY = spinnerY;
+
+    let dusterDiveTimer = 2.2 + Math.random() * 2.0;
+    let dusterDiving = false;
+    let dusterDiveT = 0;
+
+    let dogSniffTimer = 2.8 + Math.random() * 2.4;
+    let dogSniffing = false;
+
+    let rabbitHopT = 0;
+    let rabbitPause = 0;
+    let rabbitBaseY = laneH * 0.66;
+
+    let trikePhase = 'pedal'; // 'pedal' | 'coast' | 'stop'
+    let trikeTimer = 1.8 + Math.random() * 1.2;
+
+    let soapVy = (Math.random() > 0.5 ? 1 : -1) * 34;
+    let soapSpin = 0;
 
     const resetForNewPass = () => {
       x = -actorW * 0.75;
@@ -784,7 +422,9 @@ const initialFilm = films[0];
       driftPhase = Math.random() * 6.28;
       planePhase = Math.random() * 6.28;
       planeFreq = 0.011 + Math.random() * 0.0045;
-      cabTargetY = laneH * (0.32 + Math.random() * 0.36);
+      f1Phase = Math.random() * 6.28;
+      cabTargetY = laneH * (0.28 + Math.random() * 0.44);
+      rabbitBaseY = laneH * (0.58 + Math.random() * 0.14);
     };
 
     const applyActorTransform = () => {
@@ -794,7 +434,6 @@ const initialFilm = films[0];
     };
 
     const anchor = popover.parentElement;
-
     const positionPopover = () => {
       if (!anchor) return;
       const anchorRect = anchor.getBoundingClientRect();
@@ -824,133 +463,334 @@ const initialFilm = films[0];
     const updatePhysics = (dt) => {
       elapsed += dt;
 
-      if (filmId === 'drive-my-car') {
-        // Winding coastal hills: smooth rolling crests, realistic hill tilt, faster downhill
-        const sampleHill = (px) =>
-          laneH * 0.5 +
-          laneH *
-            0.29 *
-            (0.56 * Math.sin(px * 0.0095 + hillPhases[0]) +
-              0.29 * Math.sin(px * 0.022 + hillPhases[1]) +
-              0.15 * Math.sin(px * 0.039 + hillPhases[2]));
-        const dy = sampleHill(x + 4) - sampleHill(x - 4);
-        const slopeRad = Math.atan2(dy, 8);
-        const targetAngle = Math.max(-18, Math.min(18, (slopeRad * 180) / Math.PI));
-        const targetSpeed = paused ? 0 : Math.max(30, 52 + Math.sin(slopeRad) * 26);
+      switch (filmId) {
+        case 'drive-my-car': {
+          const sampleHill = (px) =>
+            laneH * 0.5 +
+            laneH *
+              0.29 *
+              (0.56 * Math.sin(px * 0.0095 + hillPhases[0]) +
+                0.29 * Math.sin(px * 0.022 + hillPhases[1]) +
+                0.15 * Math.sin(px * 0.039 + hillPhases[2]));
+          const dy = sampleHill(x + 4) - sampleHill(x - 4);
+          const slopeRad = Math.atan2(dy, 8);
+          const targetAngle = Math.max(-18, Math.min(18, (slopeRad * 180) / Math.PI));
+          const targetSpeed = paused ? 0 : Math.max(30, 52 + Math.sin(slopeRad) * 26);
+          velocity += (targetSpeed - velocity) * (1 - Math.exp(-(paused ? 6.5 : 3.2) * dt));
+          x += velocity * dt;
+          y = sampleHill(x);
+          angleDeg += (targetAngle - angleDeg) * (1 - Math.exp(-10 * dt));
+          break;
+        }
 
-        velocity += (targetSpeed - velocity) * (1 - Math.exp(-(paused ? 6.5 : 3.2) * dt));
-        x += velocity * dt;
-        y = sampleHill(x);
-        angleDeg += (targetAngle - angleDeg) * (1 - Math.exp(-10 * dt));
-      } else if (filmId === 'taxi-driver') {
-        // Late-night NYC Checker cab: brisk weave, brief brake-light slowdowns, lane shifts
-        if (!paused) {
-          cabTimer -= dt;
-          if (cabTimer <= 0) {
-            if (cabMode === 'cruise') {
-              cabMode = Math.random() > 0.42 ? 'brake' : 'shift';
-              cabTimer = cabMode === 'brake' ? 0.85 + Math.random() * 0.8 : 1.4;
-              if (cabMode === 'shift') {
-                cabTargetY = laneH * (0.28 + Math.random() * 0.44);
+        case 'taxi-driver': {
+          if (!paused) {
+            cabTimer -= dt;
+            if (cabTimer <= 0) {
+              if (cabMode === 'cruise') {
+                cabMode = Math.random() > 0.42 ? 'brake' : 'shift';
+                cabTimer = cabMode === 'brake' ? 0.85 + Math.random() * 0.8 : 1.4;
+                if (cabMode === 'shift') cabTargetY = laneH * (0.28 + Math.random() * 0.44);
+              } else {
+                cabMode = 'cruise';
+                cabTimer = 2.4 + Math.random() * 2.5;
+                if (Math.random() > 0.4) cabTargetY = laneH * (0.28 + Math.random() * 0.44);
+              }
+            }
+          }
+          const isBraking = paused || cabMode === 'brake';
+          actor.classList.toggle('is-braking', isBraking);
+          const targetSpeed = paused ? 0 : cabMode === 'brake' ? 6 : cabMode === 'shift' ? 74 : 60;
+          velocity += (targetSpeed - velocity) * (1 - Math.exp(-(isBraking ? 5.5 : 3.4) * dt));
+          x += velocity * dt;
+          const prevY = y;
+          cabLaneY += (cabTargetY - cabLaneY) * (1 - Math.exp(-2.8 * dt));
+          y = cabLaneY + (Math.abs(velocity) > 8 ? Math.sin(elapsed * 22) * 0.65 : 0);
+          const vy = (y - prevY) / dt;
+          const targetAngle = Math.max(-11, Math.min(11, Math.atan2(vy, Math.max(25, velocity)) * 55));
+          angleDeg += (targetAngle - angleDeg) * (1 - Math.exp(-9 * dt));
+          break;
+        }
+
+        case 'space-odyssey': {
+          const targetSpeed = paused ? 0 : 25;
+          velocity += (targetSpeed - velocity) * (1 - Math.exp(-(paused ? 3.5 : 1.6) * dt));
+          x += velocity * dt;
+          const progress = Math.max(0, Math.min(1, (x + actorW) / (laneW + actorW * 2)));
+          const diagBase = driftDir > 0 ? 0.72 - progress * 0.44 : 0.28 + progress * 0.44;
+          y = laneH * (diagBase + Math.sin(elapsed * 0.85 + driftPhase) * 0.08);
+          const targetAngle = (driftDir > 0 ? -4.5 : 4.5) + Math.cos(elapsed * 0.7 + driftPhase) * 2.5;
+          angleDeg += (targetAngle - angleDeg) * (1 - Math.exp(-4 * dt));
+          break;
+        }
+
+        case 'interstellar': {
+          if (!paused) {
+            if (tarsRolling) {
+              tarsRollT += dt / 1.35;
+              if (tarsRollT >= 1) {
+                tarsRolling = false;
+                tarsRollT = 0;
+                tarsRollTimer = 3.2 + Math.random() * 3.0;
+                actor.classList.remove('is-rolling');
               }
             } else {
-              cabMode = 'cruise';
-              cabTimer = 2.4 + Math.random() * 2.5;
-              if (Math.random() > 0.4) {
-                cabTargetY = laneH * (0.28 + Math.random() * 0.44);
+              tarsRollTimer -= dt;
+              if (tarsRollTimer <= 0) {
+                tarsRolling = true;
+                tarsRollT = 0;
+                actor.classList.add('is-rolling');
               }
             }
           }
+          if (tarsRolling && !paused) {
+            const ease = tarsRollT < 0.5 ? 2 * tarsRollT * tarsRollT : 1 - Math.pow(-2 * tarsRollT + 2, 2) / 2;
+            velocity += (108 - velocity) * (1 - Math.exp(-7 * dt));
+            x += velocity * dt;
+            y = laneH * 0.62 - Math.sin(tarsRollT * Math.PI) * (laneH * 0.28);
+            angleDeg = ease * 360;
+          } else {
+            const stepCycle = elapsed * 4.2;
+            const targetSpeed = paused ? 0 : 24 + Math.max(0, Math.sin(stepCycle)) * 30;
+            velocity += (targetSpeed - velocity) * (1 - Math.exp(-(paused ? 8 : 6) * dt));
+            x += velocity * dt;
+            const hop = Math.abs(Math.sin(stepCycle)) * 4.5 * (paused ? 0 : 1);
+            y = laneH * 0.58 + Math.sin(x * 0.008) * (laneH * 0.14) - hop;
+            const strideLean = paused ? 0 : Math.cos(stepCycle) * 5.5;
+            angleDeg += (strideLean - angleDeg) * (1 - Math.exp(-10 * dt));
+          }
+          break;
         }
 
-        const isBraking = paused || cabMode === 'brake';
-        actor.classList.toggle('is-braking', isBraking);
-        const targetSpeed = paused ? 0 : cabMode === 'brake' ? 6 : cabMode === 'shift' ? 74 : 60;
-        velocity += (targetSpeed - velocity) * (1 - Math.exp(-(isBraking ? 5.5 : 3.4) * dt));
-        x += velocity * dt;
+        case 'chungking-express': {
+          const sampleFlight = (px) =>
+            laneH * 0.5 +
+            laneH *
+              0.33 *
+              (0.68 * Math.sin(px * planeFreq + planePhase) +
+                0.32 * Math.sin(px * planeFreq * 2.15 + planePhase * 1.4));
+          const dy = sampleFlight(x + 5) - sampleFlight(x - 5);
+          const rad = Math.atan2(dy, 10);
+          const targetAngle = Math.max(-24, Math.min(24, (rad * 180) / Math.PI));
+          const targetSpeed = paused ? 0 : Math.max(34, 62 + Math.sin(rad) * 38);
+          velocity += (targetSpeed - velocity) * (1 - Math.exp(-(paused ? 6 : 3.5) * dt));
+          x += velocity * dt;
+          y = sampleFlight(x);
+          angleDeg += (targetAngle - angleDeg) * (1 - Math.exp(-9 * dt));
+          break;
+        }
 
-        const prevY = y;
-        cabLaneY += (cabTargetY - cabLaneY) * (1 - Math.exp(-2.8 * dt));
-        // Subtle gritty NYC street rumble
-        const rumble = Math.abs(velocity) > 8 ? Math.sin(elapsed * 22) * 0.65 : 0;
-        y = cabLaneY + rumble;
-        const vy = (y - prevY) / dt;
-        const targetAngle = Math.max(-11, Math.min(11, Math.atan2(vy, Math.max(25, velocity)) * 55));
-        angleDeg += (targetAngle - angleDeg) * (1 - Math.exp(-9 * dt));
-      } else if (filmId === 'space-odyssey') {
-        // Discovery One: glacial, weightless zero-G diagonal float across the void
-        const targetSpeed = paused ? 0 : 25;
-        velocity += (targetSpeed - velocity) * (1 - Math.exp(-(paused ? 3.5 : 1.6) * dt));
-        x += velocity * dt;
+        case 'senna': {
+          // Sharp F1 chicane S-bends + explosive straightaway sprints
+          const sampleTrack = (px) =>
+            laneH * 0.52 +
+            laneH * 0.27 * Math.tanh(1.9 * Math.sin(px * 0.015 + f1Phase));
+          const dy = sampleTrack(x + 5) - sampleTrack(x - 5);
+          const rad = Math.atan2(dy, 10);
+          const cornerSharpness = Math.abs(rad);
+          const targetSpeed = paused ? 0 : Math.max(46, 124 - cornerSharpness * 145);
+          velocity += (targetSpeed - velocity) * (1 - Math.exp(-(paused ? 8 : 5.2) * dt));
+          x += velocity * dt;
+          y = sampleTrack(x);
+          const targetAngle = Math.max(-16, Math.min(16, (rad * 180) / Math.PI));
+          angleDeg += (targetAngle - angleDeg) * (1 - Math.exp(-14 * dt));
+          break;
+        }
 
-        const progress = Math.max(0, Math.min(1, (x + actorW) / (laneW + actorW * 2)));
-        const diagBase = driftDir > 0 ? 0.72 - progress * 0.44 : 0.28 + progress * 0.44;
-        const floatWave = Math.sin(elapsed * 0.85 + driftPhase) * 0.08;
-        y = laneH * (diagBase + floatWave);
-        const targetAngle = (driftDir > 0 ? -4.5 : 4.5) + Math.cos(elapsed * 0.7 + driftPhase) * 2.5;
-        angleDeg += (targetAngle - angleDeg) * (1 - Math.exp(-4 * dt));
-      } else if (filmId === 'interstellar') {
-        // TARS: mechanical stepping gait that unpredictably launches into a 360 wheel-roll surge
-        if (!paused) {
-          if (tarsRolling) {
-            tarsRollT += dt / TARS_ROLL_DUR;
-            if (tarsRollT >= 1) {
-              tarsRolling = false;
-              tarsRollT = 0;
-              tarsRollTimer = 3.4 + Math.random() * 3.0;
-              actor.classList.remove('is-rolling');
-            }
-          } else {
-            tarsRollTimer -= dt;
-            if (tarsRollTimer <= 0) {
-              tarsRolling = true;
-              tarsRollT = 0;
-              actor.classList.add('is-rolling');
+        case 'blade-runner-2049': {
+          // K's Spinner: calm high hover -> forward nose-dip low-altitude jet surge -> rise
+          if (!paused) {
+            spinnerTimer -= dt;
+            if (spinnerTimer <= 0) {
+              spinnerMode = spinnerMode === 'hover' ? 'zip' : 'hover';
+              spinnerTimer = spinnerMode === 'zip' ? 1.7 + Math.random() * 1.1 : 1.9 + Math.random() * 1.3;
+              spinnerTargetY = spinnerMode === 'zip' ? laneH * 0.68 : laneH * 0.30;
             }
           }
+          const targetSpeed = paused ? 0 : spinnerMode === 'zip' ? 102 : 24;
+          velocity += (targetSpeed - velocity) * (1 - Math.exp(-(paused ? 6 : 3.2) * dt));
+          x += velocity * dt;
+          const prevY = spinnerY;
+          spinnerY += (spinnerTargetY - spinnerY) * (1 - Math.exp(-3.4 * dt));
+          y = spinnerY + Math.sin(elapsed * 2.6) * 1.8;
+          const vy = (spinnerY - prevY) / dt;
+          const targetAngle = paused ? 0 : Math.max(-14, Math.min(14, (spinnerMode === 'zip' ? 7 : -2) + vy * 0.25));
+          angleDeg += (targetAngle - angleDeg) * (1 - Math.exp(-7 * dt));
+          break;
         }
 
-        if (tarsRolling && !paused) {
-          // Fast wheel-roll burst with parabolic lift
-          const ease = tarsRollT < 0.5 ? 2 * tarsRollT * tarsRollT : 1 - Math.pow(-2 * tarsRollT + 2, 2) / 2;
-          const targetSpeed = 108;
-          velocity += (targetSpeed - velocity) * (1 - Math.exp(-7 * dt));
+        case 'north-by-northwest': {
+          // Vintage biplane: cruises high, suddenly dives low across the cornfield, pulls sharply up
+          if (!paused) {
+            if (dusterDiving) {
+              dusterDiveT += dt / 1.9;
+              if (dusterDiveT >= 1) {
+                dusterDiving = false;
+                dusterDiveT = 0;
+                dusterDiveTimer = 2.4 + Math.random() * 2.2;
+              }
+            } else {
+              dusterDiveTimer -= dt;
+              if (dusterDiveTimer <= 0) {
+                dusterDiving = true;
+                dusterDiveT = 0;
+              }
+            }
+          }
+          const prevY = y;
+          let targetSpeed = paused ? 0 : 54;
+          if (dusterDiving && !paused) {
+            const diveDepth = Math.sin(dusterDiveT * Math.PI);
+            targetSpeed = 54 + diveDepth * 52;
+            y = laneH * (0.28 + diveDepth * 0.46);
+          } else {
+            const cruiseY = laneH * 0.3 + Math.sin(elapsed * 2.4) * 3.2;
+            y += (cruiseY - y) * (1 - Math.exp(-5 * dt));
+          }
+          velocity += (targetSpeed - velocity) * (1 - Math.exp(-(paused ? 6 : 4.2) * dt));
           x += velocity * dt;
-          const arcLift = Math.sin(tarsRollT * Math.PI) * (laneH * 0.28);
-          y = laneH * 0.62 - arcLift;
-          angleDeg = ease * 360;
-        } else {
-          // Rhythmic articulated step-hop stride
-          const stepCycle = elapsed * 4.2;
-          const stepSurge = Math.max(0, Math.sin(stepCycle));
-          const targetSpeed = paused ? 0 : 24 + stepSurge * 30;
-          velocity += (targetSpeed - velocity) * (1 - Math.exp(-(paused ? 8 : 6) * dt));
-          x += velocity * dt;
-          const hop = Math.abs(Math.sin(stepCycle)) * 4.5 * (paused ? 0 : 1);
-          const gentleGrade = Math.sin(x * 0.008) * (laneH * 0.14);
-          y = laneH * 0.58 + gentleGrade - hop;
-          const strideLean = paused ? 0 : Math.cos(stepCycle) * 5.5;
-          angleDeg += (strideLean - angleDeg) * (1 - Math.exp(-10 * dt));
+          const vy = (y - prevY) / dt;
+          const targetAngle = paused ? 0 : Math.max(-24, Math.min(24, Math.atan2(vy, Math.max(30, velocity)) * 75));
+          angleDeg += (targetAngle - angleDeg) * (1 - Math.exp(-10 * dt));
+          break;
         }
-      } else {
-        // Chungking Express: Faye's toy airliner — soaring climbs, buoyant stalls, fast banking dives
-        const sampleFlight = (px) =>
-          laneH * 0.5 +
-          laneH *
-            0.33 *
-            (0.68 * Math.sin(px * planeFreq + planePhase) +
-              0.32 * Math.sin(px * planeFreq * 2.15 + planePhase * 1.4));
-        const dy = sampleFlight(x + 5) - sampleFlight(x - 5);
-        const rad = Math.atan2(dy, 10);
-        const targetAngle = Math.max(-24, Math.min(24, (rad * 180) / Math.PI));
-        // Slower near climbing crests, noticeably faster swooping into dives
-        const diveBoost = Math.sin(rad) * 38;
-        const targetSpeed = paused ? 0 : Math.max(34, 62 + diveBoost);
 
-        velocity += (targetSpeed - velocity) * (1 - Math.exp(-(paused ? 6 : 3.5) * dt));
-        x += velocity * dt;
-        y = sampleFlight(x);
-        angleDeg += (targetAngle - angleDeg) * (1 - Math.exp(-9 * dt));
+        case 'mad-max': {
+          // Heavy War Rig charge: bumpy desert dunes + aggressive throttle surges
+          const surge = Math.sin(elapsed * 1.45) > 0.35 ? 28 : 0;
+          const targetSpeed = paused ? 0 : 58 + surge;
+          velocity += (targetSpeed - velocity) * (1 - Math.exp(-(paused ? 7 : 3.5) * dt));
+          x += velocity * dt;
+          const dune = Math.sin(x * 0.012 + hillPhases[0]) * (laneH * 0.16);
+          const bump = Math.abs(velocity) > 10 ? Math.sin(elapsed * 19) * 1.5 + Math.cos(elapsed * 31) * 0.8 : 0;
+          y = laneH * 0.6 + dune + bump;
+          const targetAngle = Math.cos(x * 0.012 + hillPhases[0]) * 7 + (Math.abs(velocity) > 10 ? Math.sin(elapsed * 17) * 2.2 : 0);
+          angleDeg += (targetAngle - angleDeg) * (1 - Math.exp(-11 * dt));
+          break;
+        }
+
+        case 'isle-of-dogs': {
+          // Chief: smooth lively quadruped trot with occasional brief curious sniff pauses
+          if (!paused) {
+            dogSniffTimer -= dt;
+            if (dogSniffTimer <= 0) {
+              dogSniffing = !dogSniffing;
+              actor.classList.toggle('is-sniffing', dogSniffing);
+              dogSniffTimer = dogSniffing ? 0.85 + Math.random() * 0.65 : 2.8 + Math.random() * 2.2;
+            }
+          }
+          const targetSpeed = paused || dogSniffing ? 0 : 54;
+          velocity += (targetSpeed - velocity) * (1 - Math.exp(-(paused || dogSniffing ? 7.5 : 4.5) * dt));
+          x += velocity * dt;
+          const isMoving = Math.abs(velocity) > 6 && !paused;
+          const trotBounce = isMoving ? Math.abs(Math.sin(elapsed * 8.6)) * 2.6 : 0;
+          const groundCurve = Math.sin(x * 0.0085 + hillPhases[0]) * (laneH * 0.14);
+          y = laneH * 0.62 + groundCurve - trotBounce;
+          const targetAngle = dogSniffing && !paused ? 10 : isMoving ? Math.cos(elapsed * 8.6) * 2.8 : 0;
+          angleDeg += (targetAngle - angleDeg) * (1 - Math.exp(-9 * dt));
+          break;
+        }
+
+        case 'the-matrix': {
+          // White Rabbit: quick springy elastic hops with brief upright pauses between leaps
+          if (!paused) {
+            if (rabbitPause > 0) {
+              rabbitPause -= dt;
+              velocity = 0;
+              y = rabbitBaseY;
+              angleDeg += (0 - angleDeg) * (1 - Math.exp(-14 * dt));
+            } else {
+              rabbitHopT += dt / 0.44;
+              if (rabbitHopT >= 1) {
+                rabbitHopT = 0;
+                rabbitPause = Math.random() > 0.45 ? 0.28 + Math.random() * 0.35 : 0.06;
+                rabbitBaseY = laneH * (0.56 + Math.random() * 0.18);
+              }
+              const hopArc = Math.sin(rabbitHopT * Math.PI);
+              velocity = 74;
+              x += velocity * dt;
+              y = rabbitBaseY - hopArc * (laneH * 0.34);
+              angleDeg = Math.cos(rabbitHopT * Math.PI) * -18;
+            }
+          } else {
+            velocity = 0;
+          }
+          break;
+        }
+
+        case 'the-shining': {
+          // Danny's Big Wheel: pedal -> smooth coast -> brief eerie Overlook dead stop
+          if (!paused) {
+            trikeTimer -= dt;
+            if (trikeTimer <= 0) {
+              if (trikePhase === 'pedal') {
+                trikePhase = 'coast';
+                trikeTimer = 1.2 + Math.random() * 0.8;
+              } else if (trikePhase === 'coast') {
+                trikePhase = 'stop';
+                trikeTimer = 0.85 + Math.random() * 0.65;
+              } else {
+                trikePhase = 'pedal';
+                trikeTimer = 1.9 + Math.random() * 1.1;
+              }
+            }
+          }
+          const targetSpeed = paused || trikePhase === 'stop' ? 0 : trikePhase === 'coast' ? 28 : 58;
+          velocity += (targetSpeed - velocity) * (1 - Math.exp(-(trikePhase === 'stop' || paused ? 4.5 : 3.2) * dt));
+          x += velocity * dt;
+          const pedalWobble = trikePhase === 'pedal' && !paused ? Math.sin(elapsed * 9) * 2.2 : 0;
+          y = laneH * 0.62 + Math.sin(x * 0.007) * (laneH * 0.1);
+          angleDeg += (pedalWobble - angleDeg) * (1 - Math.exp(-10 * dt));
+          break;
+        }
+
+        case 'fight-club': {
+          // Slippery pink bar of soap: frictionless glide ricocheting cleanly off top & bottom bounds
+          const targetSpeed = paused ? 0 : 66;
+          velocity += (targetSpeed - velocity) * (1 - Math.exp(-(paused ? 5 : 2.5) * dt));
+          x += velocity * dt;
+          if (!paused) {
+            y += soapVy * dt;
+            const minY = 16;
+            const maxY = laneH - 16;
+            if (y < minY) {
+              y = minY;
+              soapVy = Math.abs(soapVy);
+              soapSpin = 48;
+            } else if (y > maxY) {
+              y = maxY;
+              soapVy = -Math.abs(soapVy);
+              soapSpin = -48;
+            }
+            soapSpin *= Math.exp(-1.2 * dt);
+            angleDeg += (soapSpin + soapVy * 0.35) * dt;
+          }
+          break;
+        }
+
+        case 'oldboy': {
+          // Purple umbrella: calm rain-drift tipping into gusts and bobbing on soft updrafts
+          const gust = Math.sin(elapsed * 1.3 + hillPhases[0]);
+          const targetSpeed = paused ? 0 : Math.max(20, 38 + gust * 18);
+          velocity += (targetSpeed - velocity) * (1 - Math.exp(-(paused ? 5 : 2.4) * dt));
+          x += velocity * dt;
+          y = laneH * 0.5 + Math.sin(elapsed * 1.55 + hillPhases[1]) * (laneH * 0.24) + Math.cos(elapsed * 0.7) * 4;
+          const targetAngle = 8 + gust * 14;
+          angleDeg += (targetAngle - angleDeg) * (1 - Math.exp(-5 * dt));
+          break;
+        }
+
+        case 'dr-strangelove': {
+          // Major Kong's bomb: cheerful bucking rodeo arcs dipping and pitching across the lane
+          const arcPhase = elapsed * 2.1 + hillPhases[0];
+          const targetSpeed = paused ? 0 : 54 + Math.max(0, Math.sin(arcPhase)) * 22;
+          velocity += (targetSpeed - velocity) * (1 - Math.exp(-(paused ? 6 : 3.5) * dt));
+          x += velocity * dt;
+          y = laneH * 0.5 + Math.sin(arcPhase) * (laneH * 0.27);
+          const targetAngle = Math.cos(arcPhase) * 20 + Math.sin(elapsed * 6.5) * 4;
+          angleDeg += (targetAngle - angleDeg) * (1 - Math.exp(-9 * dt));
+          break;
+        }
       }
 
       if (x > laneW + actorW * 0.75) {
@@ -1038,7 +878,6 @@ const initialFilm = films[0];
       if (!document.hidden && inView && !paused) startLoop();
     });
 
-    // Position and fade in strictly the single selected film
     updatePhysics(0.016);
     applyActorTransform();
     actor.classList.add('is-ready');
