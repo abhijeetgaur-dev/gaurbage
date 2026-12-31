@@ -1,0 +1,159 @@
+---
+// Subtle 3D interactive Paged KV-Cache Tray: lazy-loaded only when scrolled near viewport.
+// Visual nod to paged memory / zero-fragmentation inference serving without shouting "AI".
+---
+
+<figure
+  class="kv-tray-card"
+  id="kv-tray-card"
+  aria-label="Interactive 3D paged memory tray showing blocks allocating cleanly into recessed slots with zero fragmentation"
+>
+  <canvas class="kv-canvas" id="kv-tray-canvas"></canvas>
+
+  <div class="kv-fallback-msg font-mono" aria-hidden="true">
+    pages 13/24 · frag 0%
+  </div>
+
+  <figcaption class="kv-caption font-mono">
+    <span class="kv-stat">
+      pages <span id="kv-pages-count">13</span>/24 · frag 0%
+    </span>
+    <span class="kv-hint" id="kv-tray-hint">tap a slot</span>
+  </figcaption>
+</figure>
+
+<style>
+  .kv-tray-card {
+    position: relative;
+    margin: 0;
+    width: 100%;
+    aspect-ratio: 16 / 12;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border);
+    background: var(--terminal-bg);
+    overflow: hidden;
+    transition: border-color var(--transition-base), background-color var(--transition-base);
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  :global(html[data-theme="light"]) .kv-tray-card {
+    background: var(--bg-subtle);
+  }
+
+  .kv-tray-card:hover {
+    border-color: var(--text-faint);
+  }
+
+  .kv-canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    /* Critical on mobile: never block vertical page scrolling */
+    touch-action: pan-y;
+    opacity: 0;
+    transition: opacity 420ms ease;
+  }
+
+  .kv-tray-card.is-ready .kv-canvas {
+    opacity: 1;
+  }
+
+  .kv-fallback-msg {
+    display: none;
+    position: absolute;
+    inset: 0;
+    align-items: center;
+    justify-content: center;
+    font-size: var(--text-xs);
+    color: var(--text-faint);
+  }
+
+  .kv-tray-card.kv-fallback .kv-canvas {
+    display: none;
+  }
+
+  .kv-tray-card.kv-fallback .kv-fallback-msg {
+    display: flex;
+  }
+
+  .kv-caption {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding: 10px 14px;
+    font-size: 11px;
+    color: var(--text-faint);
+    pointer-events: none;
+    letter-spacing: 0.01em;
+  }
+
+  .kv-stat {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .kv-hint {
+    opacity: 0.72;
+    transition: opacity 320ms ease;
+  }
+
+  .kv-hint.is-used {
+    opacity: 0;
+  }
+
+  @media (max-width: 760px) {
+    .kv-tray-card {
+      aspect-ratio: 16 / 11;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .kv-canvas {
+      transition: none;
+      opacity: 1;
+    }
+  }
+</style>
+
+<script>
+  const container = document.getElementById('kv-tray-card');
+  const canvas = document.getElementById('kv-tray-canvas') as HTMLCanvasElement | null;
+  const pagesReadout = document.getElementById('kv-pages-count');
+  const hintEl = document.getElementById('kv-tray-hint');
+
+  if (container && canvas) {
+    let loaded = false;
+
+    const loadTray = async () => {
+      if (loaded) return;
+      loaded = true;
+      try {
+        const { mountKvCacheTray } = await import('../scripts/kvCacheTray');
+        mountKvCacheTray({ container, canvas, pagesReadout, hintEl });
+        container.classList.add('is-ready');
+      } catch {
+        container.classList.add('kv-fallback');
+      }
+    };
+
+    if ('IntersectionObserver' in window) {
+      const observer = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((e) => e.isIntersecting)) {
+            observer.disconnect();
+            loadTray();
+          }
+        },
+        { rootMargin: '280px 0px' }
+      );
+      observer.observe(container);
+    } else {
+      loadTray();
+    }
+  }
+</script>

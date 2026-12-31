@@ -4,6 +4,7 @@ import LogPanel from '../components/LogPanel.astro';
 import Experience from '../components/Experience.astro';
 import NoteCard from '../components/NoteCard.astro';
 import OpenSource from '../components/OpenSource.astro';
+import KvCacheTray from '../components/KvCacheTray.astro';
 import { getCollection } from 'astro:content';
 import { siteConfig } from '../data/siteConfig';
 
@@ -227,6 +228,9 @@ const recentNotes = allNotes
           <a href="https://github.com/livekit/agents" target="_blank" rel="noopener noreferrer" class="text-link">LiveKit<span class="arrow">↗</span></a>,
           because it's the best way I know to see how really good codebases are put together.
         </p>
+      </div>
+      <div class="about-visual">
+        <KvCacheTray />
       </div>
     </div>
   </section>
@@ -650,14 +654,36 @@ const recentNotes = allNotes
   }
 
   /* About */
+  .about {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(280px, 370px);
+    gap: var(--space-8);
+    align-items: center;
+  }
+
   .about-text p {
     color: var(--text-muted);
     max-width: 62ch;
   }
 
+  .about-text p:last-child {
+    margin-bottom: 0;
+  }
+
   .about-text strong {
     color: var(--text);
     font-weight: 600;
+  }
+
+  .about-visual {
+    min-width: 0;
+  }
+
+  @media (max-width: 760px) {
+    .about {
+      grid-template-columns: 1fr;
+      gap: var(--space-6);
+    }
   }
 
   /* Closing */
