@@ -5,6 +5,7 @@ import Experience from '../components/Experience.astro';
 import NoteCard from '../components/NoteCard.astro';
 import OpenSource from '../components/OpenSource.astro';
 import KvCacheTray from '../components/KvCacheTray.astro';
+import CinemaLane from '../components/CinemaLane.astro';
 import { getCollection } from 'astro:content';
 import { siteConfig } from '../data/siteConfig';
 
@@ -43,6 +44,9 @@ const recentNotes = allNotes
 ---
 
 <BaseLayout schemaType="profile">
+  <!-- Subtle non-sticky cinema Easter egg lane above hero -->
+  <CinemaLane />
+
   <!-- Hero -->
   <section class="hero">
     <div class="hero-eyebrow font-mono">
@@ -251,7 +255,7 @@ const recentNotes = allNotes
 <style>
   /* Hero */
   .hero {
-    padding-top: var(--space-8);
+    padding-top: var(--space-2);
     margin-bottom: var(--space-12);
   }
 
@@ -314,7 +318,7 @@ const recentNotes = allNotes
 
   @media (max-width: 520px) {
     .hero {
-      padding-top: var(--space-4);
+      padding-top: var(--space-1);
     }
 
     .hero-top {
