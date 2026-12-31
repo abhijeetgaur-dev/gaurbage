@@ -2,11 +2,13 @@
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import SchemaOrg from '../components/SchemaOrg.astro';
+import CinemaCameos from '../components/CinemaCameos.astro';
 import { siteConfig } from '../data/siteConfig';
 import '@fontsource-variable/inter';
 import '@fontsource-variable/jetbrains-mono';
 import '../styles/global.css';
 import '../styles/code.css';
+import '../styles/cinema.css';
 
 interface Props {
   title?: string;
@@ -123,6 +125,7 @@ const resolvedSchemaType =
   </head>
 
   <body>
+    <CinemaCameos />
     <Header currentPath={Astro.url.pathname} />
 
     <main class="site-main">

@@ -1,0 +1,232 @@
+---
+import { cinemaFilms, scopeFilmSvg } from '../data/cinemaFilms';
+
+// Rare, quiet background cameos moving diagonally behind page cards & text (z-index: 0, pointer-events: none).
+const cameoMeta = cinemaFilms.map(({ id, cameoStyle }) => ({ id, cameoStyle }));
+---
+
+<div
+  class="cinema-cameos"
+  id="cinema-cameos"
+  aria-hidden="true"
+  data-cameos={JSON.stringify(cameoMeta)}
+>
+  <div class="cameo-actor" id="cameo-actor">
+    {cinemaFilms.map((film) => <Fragment set:html={scopeFilmSvg(film.svg, 'cameo')} />)}
+  </div>
+</div>
+
+<style>
+  .cinema-cameos {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
+
+  .cameo-actor {
+    position: absolute;
+    left: 0;
+    top: 0;
+    opacity: 0;
+    will-change: transform, opacity;
+    transform-origin: center center;
+  }
+
+  .cameo-actor :global(.film-svg) {
+    display: none;
+  }
+
+  .cameo-actor :global(.film-svg.is-cameo-active) {
+    display: block;
+  }
+
+  @media (max-width: 640px) {
+    .cameo-actor :global(.film-svg) {
+      transform: scale(0.82);
+      transform-origin: center center;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cinema-cameos {
+      display: none;
+    }
+  }
+</style>
+
+<script is:inline>
+  (() => {
+    const layer = document.getElementById('cinema-cameos');
+    const actor = document.getElementById('cameo-actor');
+    if (!layer || !actor) return;
+
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    let cameos = [];
+    try {
+      cameos = JSON.parse(layer.getAttribute('data-cameos') || '[]');
+    } catch {
+      return;
+    }
+    if (!cameos.length) return;
+
+    let lastCameoId = '';
+    let timerId = 0;
+    let rafId = 0;
+    let running = false;
+
+    const pickNextCameo = () => {
+      const topLaneId = window.__gaurbageActiveLaneFilm || '';
+      const pool = cameos.filter((c) => c.id !== topLaneId && c.id !== lastCameoId);
+      const list = pool.length ? pool : cameos;
+      const chosen = list[Math.floor(Math.random() * list.length)];
+      lastCameoId = chosen.id;
+      return chosen;
+    };
+
+    const scheduleNext = (minSec, maxSec) => {
+      clearTimeout(timerId);
+      const waitMs = (minSec + Math.random() * (maxSec - minSec)) * 1000;
+      timerId = window.setTimeout(launchCameo, waitMs);
+    };
+
+    const launchCameo = () => {
+      if (document.hidden || running) {
+        scheduleNext(14, 24);
+        return;
+      }
+
+      running = true;
+      const item = pickNextCameo();
+      actor.querySelectorAll('.film-svg').forEach((svg) => {
+        svg.classList.toggle('is-cameo-active', svg.getAttribute('data-sprite') === item.id);
+      });
+
+      const vw = document.documentElement.clientWidth || window.innerWidth;
+      const vh = window.innerHeight || 800;
+      const isMobile = vw <= 640;
+      const maxOpacity = isMobile ? 0.34 : 0.54;
+      const dir = Math.random() > 0.35 ? 1 : -1; // mostly L->R, occasionally R->L with clean mirror flip
+
+      const startX = dir > 0 ? -95 : vw + 95;
+      const endX = dir > 0 ? vw + 95 : -95;
+
+      // Trajectory endpoints matched to each film's style (avoiding the top header band)
+      let startY = vh * (0.26 + Math.random() * 0.48);
+      let endY = startY;
+      let duration = 12 + Math.random() * 5;
+
+      if (item.cameoStyle === 'diagonal-down') {
+        startY = vh * (0.18 + Math.random() * 0.22);
+        endY = vh * (0.64 + Math.random() * 0.24);
+        duration = item.id === 'north-by-northwest' ? 10 : 12.5;
+      } else if (item.cameoStyle === 'diagonal-up') {
+        startY = vh * (0.66 + Math.random() * 0.22);
+        endY = vh * (0.20 + Math.random() * 0.22);
+        duration = item.id === 'space-odyssey' ? 21 : 14;
+      } else if (item.cameoStyle === 'rain-drift') {
+        startY = vh * 0.16;
+        endY = vh * 0.88;
+        duration = 16;
+      } else if (item.cameoStyle === 'horizon-sprint') {
+        startY = vh * (0.3 + Math.random() * 0.45);
+        endY = startY + (Math.random() > 0.5 ? 1 : -1) * vh * 0.16;
+        duration = item.id === 'senna' ? 7.2 : 10.5;
+      } else if (item.cameoStyle === 'ricochet') {
+        startY = vh * (0.24 + Math.random() * 0.25);
+        endY = vh * (0.52 + Math.random() * 0.26);
+        duration = 11.5;
+      } else {
+        // hop-cross (White Rabbit, Isle of Dogs, The Shining)
+        startY = vh * (0.34 + Math.random() * 0.36);
+        endY = startY + (Math.random() > 0.5 ? 1 : -1) * vh * 0.14;
+        duration = 13.5;
+      }
+
+      let elapsed = 0;
+      let lastTime = performance.now();
+      const wavePhase = Math.random() * 6.28;
+
+      const step = (now) => {
+        if (document.hidden) {
+          finishCameo();
+          return;
+        }
+
+        const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
+        lastTime = now;
+        elapsed += dt;
+        const t = Math.min(1, elapsed / duration);
+
+        let x = startX + (endX - startX) * t;
+        let y = startY + (endY - startY) * t;
+        let rot = Math.atan2(endY - startY, Math.abs(endX - startX)) * (180 / Math.PI);
+
+        // Subtle signature character motion layered onto the diagonal pass
+        if (item.id === 'the-matrix') {
+          const hop = Math.abs(Math.sin(elapsed * 5.2));
+          y -= hop * 18;
+          rot += Math.cos(elapsed * 5.2) * -14;
+        } else if (item.id === 'isle-of-dogs') {
+          y -= Math.abs(Math.sin(elapsed * 8.6)) * 3.2;
+          rot += Math.cos(elapsed * 8.6) * 2.5;
+        } else if (item.id === 'interstellar') {
+          // Occasional mid-flight TARS wheel-roll during cameo
+          if (t > 0.42 && t < 0.62) {
+            const rt = (t - 0.42) / 0.2;
+            rot = rt * 360;
+            y -= Math.sin(rt * Math.PI) * 16;
+          } else {
+            y -= Math.abs(Math.sin(elapsed * 4.2)) * 5;
+          }
+        } else if (item.id === 'oldboy') {
+          x += Math.sin(elapsed * 1.4 + wavePhase) * 14;
+          rot = 10 + Math.sin(elapsed * 1.6 + wavePhase) * 12;
+        } else if (item.id === 'fight-club') {
+          // Soft V-bounce near the middle of the pass
+          y += Math.abs(Math.sin(t * Math.PI * 1.5)) * 42;
+          rot = elapsed * 28;
+        } else if (item.id === 'chungking-express' || item.id === 'north-by-northwest') {
+          const swoop = Math.sin(t * Math.PI * 2.5 + wavePhase) * 26;
+          y += swoop;
+          rot += Math.cos(t * Math.PI * 2.5 + wavePhase) * 14;
+        } else if (item.id === 'dr-strangelove') {
+          y += Math.sin(elapsed * 2.4) * 18;
+          rot += Math.cos(elapsed * 2.4) * 18;
+        } else {
+          y += Math.sin(t * Math.PI * 2 + wavePhase) * 14;
+        }
+
+        // Smooth fade-in and fade-out at viewport entry/exit
+        const fadeIn = Math.min(1, t / 0.14);
+        const fadeOut = Math.min(1, (1 - t) / 0.16);
+        const opacity = Math.max(0, Math.min(fadeIn, fadeOut) * maxOpacity);
+
+        actor.style.opacity = opacity.toFixed(3);
+        const flip = dir < 0 ? 'scaleX(-1) ' : '';
+        actor.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) ${flip}rotate(${rot.toFixed(1)}deg)`;
+
+        if (t < 1) {
+          rafId = requestAnimationFrame(step);
+        } else {
+          finishCameo();
+        }
+      };
+
+      rafId = requestAnimationFrame(step);
+    };
+
+    const finishCameo = () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = 0;
+      running = false;
+      actor.style.opacity = '0';
+      scheduleNext(26, 44);
+    };
+
+    // First quiet cameo arrives ~8-12s after load, then rare cameos every 26-44s
+    scheduleNext(8, 12);
+  })();
+</script>

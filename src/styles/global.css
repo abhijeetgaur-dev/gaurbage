@@ -67,9 +67,16 @@ body {
 }
 
 .site-main {
+  position: relative;
+  z-index: 1;
   padding-top: var(--space-8);
   padding-bottom: var(--space-16);
   min-height: calc(100vh - 180px);
+}
+
+.site-footer {
+  position: relative;
+  z-index: 1;
 }
 
 /* Typography Hierarchy */

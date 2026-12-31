@@ -1,0 +1,172 @@
+/* Shared visual tokens & subtle micro-animations for all 15 cinema sprites
+   (used by both CinemaLane.astro on the hero and CinemaCameos.astro behind the page) */
+
+.film-svg {
+  display: block;
+  overflow: visible;
+}
+
+/* 1. Drive My Car: Saab 900 Turbo */
+.saab-body { fill: #d14d41; }
+.saab-pillar { color: #d14d41; }
+html[data-theme="light"] .saab-body { fill: #bc3d32; }
+html[data-theme="light"] .saab-pillar { color: #bc3d32; }
+
+/* 2. Taxi Driver: NYC Checker Cab */
+.cab-body { fill: #e3b35c; }
+.cab-pillar { color: #e3b35c; }
+html[data-theme="light"] .cab-body { fill: #cf9627; }
+html[data-theme="light"] .cab-pillar { color: #cf9627; }
+
+/* Shared car glass & beams */
+.car-glass { fill: #1b1e23; }
+.car-beam { opacity: 0.72; transition: opacity 220ms ease; }
+html[data-theme="light"] .car-beam { opacity: 0.14; }
+.car-taillight { opacity: 0.6; transition: opacity 160ms ease, filter 160ms ease; }
+.is-paused .car-taillight,
+.is-braking .car-taillight {
+  opacity: 1;
+  filter: drop-shadow(0 0 4px rgba(240, 113, 103, 0.92));
+}
+
+/* 3. 2001: A Space Odyssey: Discovery One */
+.discovery-hull { fill: #e5e0d4; }
+.discovery-spine { stroke: #c6c1b6; }
+html[data-theme="light"] .discovery-hull { fill: #4c4f4a; }
+html[data-theme="light"] .discovery-spine { stroke: #686b65; }
+.hal-eye { animation: cinema-hal-pulse 2.8s ease-in-out infinite; }
+@keyframes cinema-hal-pulse {
+  0%, 100% { opacity: 0.72; }
+  50% { opacity: 1; }
+}
+
+/* 4. Interstellar: TARS */
+.tars-slab { fill: #cfa766; }
+.tars-slab-hi { fill: #dfc088; }
+.tars-slab-dim { fill: #ab864c; }
+html[data-theme="light"] .tars-slab { fill: #b4863c; }
+html[data-theme="light"] .tars-slab-hi { fill: #c79a50; }
+html[data-theme="light"] .tars-slab-dim { fill: #8d6628; }
+.tars-leg-a { transform-origin: 8.6px 8px; animation: cinema-tars-a 0.75s ease-in-out infinite alternate; }
+.tars-leg-b { transform-origin: 27.6px 8px; animation: cinema-tars-b 0.75s ease-in-out infinite alternate; }
+.is-paused .tars-leg-a,
+.is-paused .tars-leg-b,
+.is-rolling .tars-leg-a,
+.is-rolling .tars-leg-b { animation-play-state: paused; }
+@keyframes cinema-tars-a { from { transform: rotate(-14deg); } to { transform: rotate(14deg); } }
+@keyframes cinema-tars-b { from { transform: rotate(14deg); } to { transform: rotate(-14deg); } }
+
+/* 5. Chungking Express: Toy Airliner */
+.plane-body { fill: #e8e3d6; }
+.plane-wing, .plane-accent { fill: #d99846; }
+.plane-stripe { stroke: #d99846; }
+html[data-theme="light"] .plane-body { fill: #4f524c; }
+html[data-theme="light"] .plane-wing,
+html[data-theme="light"] .plane-accent { fill: #bf7a22; }
+html[data-theme="light"] .plane-stripe { stroke: #bf7a22; }
+
+/* 6. Senna: McLaren MP4/4 */
+.f1-white { fill: #ecebe6; }
+.f1-red { fill: #e04f43; }
+html[data-theme="light"] .f1-white { fill: #dcd8ce; }
+html[data-theme="light"] .f1-red { fill: #c1382c; }
+
+/* 7. Blade Runner 2049: K's Spinner */
+.spinner-hull { fill: #494e56; }
+.spinner-glass { fill: #181a1e; }
+.spinner-pod { fill: #2c3036; }
+.spinner-accent { fill: #d98245; }
+html[data-theme="light"] .spinner-hull { fill: #55595f; }
+html[data-theme="light"] .spinner-accent { fill: #b86228; }
+.spinner-thruster { animation: cinema-thruster 0.25s ease-in-out infinite alternate; }
+@keyframes cinema-thruster { from { opacity: 0.45; } to { opacity: 0.9; } }
+
+/* 8. North by Northwest: Crop-Duster Biplane */
+.biplane-body { fill: #d4a64e; }
+.biplane-wing { fill: #b88b3a; }
+html[data-theme="light"] .biplane-body { fill: #b38328; }
+html[data-theme="light"] .biplane-wing { fill: #91671b; }
+.biplane-prop {
+  stroke: #d9d6ce;
+  transform-origin: 70.5px 14.5px;
+  animation: cinema-prop 0.12s steps(2) infinite;
+}
+html[data-theme="light"] .biplane-prop { stroke: #4b4e49; }
+.is-paused .biplane-prop { animation-play-state: paused; }
+@keyframes cinema-prop { from { transform: scaleY(1); } to { transform: scaleY(0.28); } }
+
+/* 9. Mad Max: Fury Road: War Rig */
+.rig-tank { fill: #63676e; }
+.rig-cab { fill: #cf743d; }
+html[data-theme="light"] .rig-tank { fill: #55585e; }
+html[data-theme="light"] .rig-cab { fill: #ad5622; }
+
+/* 10. Isle of Dogs: Chief (natural diagonal quadruped trot, pivoted per hip/shoulder) */
+.dog-body { fill: #d98b5f; }
+.dog-dim { fill: #b36b42; }
+.dog-stroke { stroke: #d98b5f; }
+html[data-theme="light"] .dog-body { fill: #b5683d; }
+html[data-theme="light"] .dog-dim { fill: #8c4c29; }
+html[data-theme="light"] .dog-stroke { stroke: #b5683d; }
+.dog-leg-bl { transform-origin: 12.3px 16.5px; animation: cinema-dog-stride-a 0.36s ease-in-out infinite alternate; }
+.dog-leg-fr { transform-origin: 30.5px 16.5px; animation: cinema-dog-stride-a 0.36s ease-in-out infinite alternate; }
+.dog-leg-br { transform-origin: 15.1px 16.5px; animation: cinema-dog-stride-b 0.36s ease-in-out infinite alternate; }
+.dog-leg-fl { transform-origin: 27.9px 16.5px; animation: cinema-dog-stride-b 0.36s ease-in-out infinite alternate; }
+.dog-tail { transform-origin: 9px 12.5px; animation: cinema-dog-tail 0.42s ease-in-out infinite alternate; }
+.is-paused .dog-leg-bl,
+.is-paused .dog-leg-fr,
+.is-paused .dog-leg-br,
+.is-paused .dog-leg-fl,
+.is-sniffing .dog-leg-bl,
+.is-sniffing .dog-leg-fr,
+.is-sniffing .dog-leg-br,
+.is-sniffing .dog-leg-fl { animation-play-state: paused; }
+@keyframes cinema-dog-stride-a { from { transform: rotate(-18deg); } to { transform: rotate(18deg); } }
+@keyframes cinema-dog-stride-b { from { transform: rotate(18deg); } to { transform: rotate(-18deg); } }
+@keyframes cinema-dog-tail { from { transform: rotate(-10deg); } to { transform: rotate(12deg); } }
+
+/* 11. The Matrix: White Rabbit */
+.rabbit-body { fill: #ecebe6; }
+.rabbit-dim { fill: #cbc8bf; }
+html[data-theme="light"] .rabbit-body { fill: #3b3e39; }
+html[data-theme="light"] .rabbit-dim { fill: #5a5d57; }
+
+/* 12. The Shining: Danny's Big-Wheel Tricycle */
+.trike-frame { stroke: #c9544d; }
+.trike-seat { fill: #4a6b8a; }
+.trike-accent { fill: #e3b35c; }
+html[data-theme="light"] .trike-frame { stroke: #ad3c35; }
+
+/* 13. Fight Club: Pink Bar of Soap */
+.soap-body { fill: #d48394; }
+html[data-theme="light"] .soap-body { fill: #ba5d71; }
+
+/* 14. Oldboy: Purple Umbrella */
+.umbrella-canopy { fill: #9b72b0; }
+.umbrella-shaft { stroke: #c2bec8; }
+html[data-theme="light"] .umbrella-canopy { fill: #7c5194; }
+html[data-theme="light"] .umbrella-shaft { stroke: #55585e; }
+
+/* 15. Dr. Strangelove: Bomb + Cowboy Hat */
+.bomb-body { fill: #787d76; }
+.bomb-fin { fill: #595e58; }
+.hat-body { fill: #c9a870; }
+.hat-brim { stroke: #c9a870; }
+html[data-theme="light"] .bomb-body { fill: #595e58; }
+html[data-theme="light"] .hat-body { fill: #a48046; }
+html[data-theme="light"] .hat-brim { stroke: #a48046; }
+
+@media (prefers-reduced-motion: reduce) {
+  .hal-eye,
+  .tars-leg-a,
+  .tars-leg-b,
+  .spinner-thruster,
+  .biplane-prop,
+  .dog-leg-bl,
+  .dog-leg-fr,
+  .dog-leg-br,
+  .dog-leg-fl,
+  .dog-tail {
+    animation: none !important;
+  }
+}
